@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>校圈 · 大学生对接平台原型</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* ============================================================
+   校圈 · 设计令牌
+   世界：大学校园 · 公告墙 / 海报 / 马克笔标签 / 校园路牌
+   材料：公告栏贴纸、海报角、手写价格签、图钉
+   配色：纸感暖白底 + 校徽绿主色 + 活力橙强调 + 明黄点缀
+   签名：物品卡片像贴在公告墙上的海报 —— 顶角图钉 + 橙色价格签
+============================================================ */
+:root{
+  --paper:#F7F3EA;
+  --paper-2:#EFE9DB;
+  --card:#FFFDF8;
+  --ink:#20312B;
+  --ink-2:#5B6B64;
+  --ink-3:#93A09A;
+  --line:#E6DFCF;
+  --line-2:#D8CFBB;
+  --green:#1B6B50;
+  --green-deep:#124C39;
+  --green-soft:#E3F0E9;
+  --orange:#F2643C;
+  --orange-deep:#D94B24;
+  --orange-soft:#FCE7DE;
+  --gold:#E3AC2E;
+  --gold-soft:#FAF0D6;
+  --danger:#C2453A;
+  --danger-soft:#F9E3DF;
+  --blue:#3E6FA8;
+  --blue-soft:#E5EEF7;
+  --radius:16px;
+  --radius-s:10px;
+  --shadow:0 1px 2px rgba(32,49,43,.06), 0 8px 24px rgba(32,49,43,.08);
+  --shadow-sm:0 1px 2px rgba(32,49,43,.05), 0 3px 10px rgba(32,49,43,.06);
+  --font-display:'Noto Serif SC','Songti SC','STSong',serif;
+  --font-body:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font-body);
+  background:#ECE7DA;
+  color:var(--ink);
+  line-height:1.55;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:15px;color:var(--ink);outline:none}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+::selection{background:var(--gold-soft)}
+
+/* ============ 学生端 App 外壳（手机优先，桌面居中成手机列） ============ */
+#app{
+  max-width:470px;
+  margin:0 auto;
+  min-height:100vh;
+  background:var(--paper);
+  position:relative;
+  box-shadow:0 0 0 1px rgba(32,49,43,.05);
+}
+@media (min-width:560px){
+  #app{min-height:calc(100vh - 32px);margin:16px auto;border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}
+}
+#appHeader{
+  position:sticky;top:0;z-index:30;
+  background:rgba(247,243,234,.92);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.head-inner{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 16px 12px;
+}
+#appMain{min-height:calc(100vh - 160px);padding-bottom:96px}
+@media (prefers-reduced-motion:no-preference){
+  #appMain>section{animation:fadeIn .28s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+
+/* 底部标签栏 */
+#tabbar{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:max(10px,env(safe-area-inset-bottom));
+  width:min(440px,calc(100% - 24px));
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:var(--shadow);
+  display:flex;align-items:flex-end;justify-content:space-around;
+  padding:8px 6px 8px;
+  z-index:40;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--ink-3);font-size:11px;font-weight:500;
+  padding:5px 0 3px;border-radius:14px;transition:color .15s;
+}
+.tab .ic{width:23px;height:23px}
+.tab.active{color:var(--green)}
+.tab.active .ic{color:var(--green)}
+.tab-badge{
+  position:absolute;top:-2px;right:calc(50% - 22px);
+  min-width:16px;height:16px;padding:0 4px;border-radius:9px;
+  background:var(--orange);color:#fff;font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.tab-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+.tab-raise{
+  position:relative;flex:0 0 auto;
+  width:52px;height:52px;margin-top:-26px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#FF7A4D,#F2643C);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px rgba(242,100,60,.4);
+  border:3px solid var(--card);
+}
+.tab-raise .ic{width:24px;height:24px}
+.tab-raise:active{transform:scale(.94)}
+
+/* ============ 通用元素 ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 18px;border-radius:14px;
+  font-size:15px;font-weight:600;line-height:1;
+  transition:transform .12s,box-shadow .12s,background .15s;
+  user-select:none;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(27,107,80,.28)}
+.btn-primary:hover{background:var(--green-deep)}
+.btn-accent{background:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(242,100,60,.3)}
+.btn-accent:hover{background:var(--orange-deep)}
+.btn-ghost{background:var(--green-soft);color:var(--green)}
+.btn-ghost:hover{background:#d3e7dc}
+.btn-soft{background:var(--paper-2);color:var(--ink)}
+.btn-soft:hover{background:var(--line)}
+.btn-danger{background:var(--danger-soft);color:var(--danger)}
+.btn-block{width:100%}
+.btn-sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn-lg{padding:14px 22px;font-size:16px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:7px 14px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line-2);
+  font-size:13px;font-weight:500;color:var(--ink-2);
+  transition:all .15s;white-space:nowrap;
+}
+.chip.active{background:var(--green);border-color:var(--green);color:#fff}
+.chip.on{background:var(--green-soft);border-color:transparent;color:var(--green)}
+.chip-orange{background:var(--orange-soft);border-color:transparent;color:var(--orange-deep)}
+
+.brand{
+  font-family:var(--font-display);font-weight:900;
+  font-size:22px;letter-spacing:.5px;color:var(--ink);
+  display:flex;align-items:center;gap:8px;
+}
+.brand .dot{
+  width:12px;height:12px;border-radius:4px;
+  background:var(--green);display:inline-block;
+  box-shadow:0 0 0 4px var(--green-soft);
+}
+.brand small{font-size:11px;font-weight:500;color:var(--ink-3);letter-spacing:1px;font-family:var(--font-body)}
+
+.section-title{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:20px 16px 12px;
+}
+.section-title h2{
+  font-family:var(--font-display);font-size:17px;font-weight:700;
+  display:flex;align-items:center;gap:8px;
+}
+.section-title h2::before{content:"";width:4px;height:16px;border-radius:3px;background:var(--orange)}
+.section-title .more{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:2px}
+.muted{color:var(--ink-2)}
+.micro{font-size:12px;color:var(--ink-3)}
+.price{color:var(--orange);font-weight:700}
+.price .yen{font-size:.82em;margin-right:1px}
+
+/* 物品卡片（公告墙上的"海报"） */
+.item-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 16px}
+.item-card{
+  background:var(--card);border-radius:var(--radius);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);
+  overflow:hidden;cursor:pointer;
+  position:relative;
+  transition:transform .15s,box-shadow .15s;
+}
+.item-card:active{transform:scale(.98)}
+.item-card .pin{
+  position:absolute;top:9px;left:50%;transform:translateX(-50%);
+  width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#FF9B7C,#E8552C);
+  box-shadow:0 2px 3px rgba(0,0,0,.25);
+  z-index:2;
+}
+.item-card .thumb{position:relative;aspect-ratio:1/1;background:var(--paper-2)}
+.item-card .thumb img{width:100%;height:100%;object-fit:cover}
+.item-card .thumb .tag-c{
+  position:absolute;left:8px;top:8px;
+  background:rgba(255,253,248,.92);color:var(--ink-2);
+  font-size:11px;padding:3px 8px;border-radius:8px;
+  display:flex;align-items:center;gap:4px;
+}
+.item-card .tag-c .ic{width:12px;height:12px}
+.item-card .off-cover{
+  position:absolute;inset:0;background:rgba(32,49,43,.55);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:600;letter-spacing:2px;
+}
+.item-card .body{padding:9px 11px 11px}
+.item-card .title{
+  font-size:14px;font-weight:500;line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:2.6em;
+}
+.item-card .row{display:flex;align-items:baseline;justify-content:space-between;margin-top:7px}
+.item-card .meta{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-3)}
+.item-card .meta .ic{width:12px;height:12px}
+.item-card .price{font-size:17px}
+.item-card .price .yen{font-size:12px}
+
+/* 列表行 */
+.rowline{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:12px;
+  margin:0 16px 10px;cursor:pointer;
+  transition:transform .12s,box-shadow .12s;
+}
+.rowline:active{transform:scale(.985)}
+.rowline .thumb-s{width:64px;height:64px;border-radius:12px;overflow:hidden;flex:0 0 auto;background:var(--paper-2)}
+.rowline .thumb-s img{width:100%;height:100%;object-fit:cover}
+.avatar{
+  width:42px;height:42px;border-radius:50%;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:16px;font-weight:700;font-family:var(--font-display);
+}
+.avatar.sm{width:34px;height:34px;font-size:13px}
+.avatar.lg{width:60px;height:60px;font-size:24px}
+
+/* 卡片面板 */
+.panel{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  margin:0 16px 12px;padding:14px;
+}
+
+/* 表单 */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:7px}
+.field label .req{color:var(--orange)}
+.input,.textarea,.select{
+  width:100%;background:var(--paper);border:1px solid var(--line-2);
+  border-radius:12px;padding:11px 13px;font-size:15px;transition:border .15s,box-shadow .15s;
+}
+.input:focus,.textarea:focus,.select:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft);background:#fff}
+.textarea{resize:vertical;min-height:88px;line-height:1.5}
+.select{appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235B6B64' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:34px;
+}
+.form-hint{font-size:12px;color:var(--ink-3);margin-top:5px}
+
+/* 弹窗 */
+.modal-mask{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(32,49,43,.45);
+  display:flex;align-items:flex-end;justify-content:center;
+  animation:fadeIn .18s ease;
+}
+.modal{
+  width:100%;max-width:470px;background:var(--paper);
+  border-radius:22px 22px 0 0;
+  padding:22px 20px max(26px,env(safe-area-inset-bottom));
+  animation:slideUp .24s cubic-bezier(.2,.8,.2,1);
+  max-height:88vh;overflow:auto;
+}
+@keyframes slideUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.modal h3{font-family:var(--font-display);font-size:18px;margin-bottom:16px}
+.modal .close-x{position:absolute;top:16px;right:16px}
+
+/* Toast */
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%);
+  top:64px;z-index:200;
+  display:flex;flex-direction:column;gap:8px;align-items:center;
+  pointer-events:none;
+}
+.toast-item{
+  background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:12px;font-size:14px;
+  box-shadow:var(--shadow);
+  animation:toastIn .2s ease;
+  display:flex;align-items:center;gap:8px;max-width:86vw;
+}
+.toast-item.ok{background:var(--green)}
+.toast-item.err{background:var(--danger)}
+.toast-item .ic{width:16px;height:16px;flex:0 0 auto}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* 空态 */
+.empty{
+  text-align:center;padding:44px 24px;color:var(--ink-3);
+}
+.empty .ic{width:46px;height:46px;margin:0 auto 12px;opacity:.55}
+
+/* 徽章 / 状态 */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;font-weight:600;padding:3px 9px;border-radius:8px;
+}
+.badge.green{background:var(--green-soft);color:var(--green)}
+.badge.orange{background:var(--orange-soft);color:var(--orange-deep)}
+.badge.gray{background:var(--paper-2);color:var(--ink-2)}
+.badge.gold{background:var(--gold-soft);color:#8a6410}
+.badge.blue{background:var(--blue-soft);color:var(--blue)}
+
+/* ============ 管理后台 ============ */
+#admin{min-height:100vh;background:#F2EFE6}
+.admin-layout{display:flex;min-height:100vh}
+.admin-side{
+  width:232px;flex:0 0 auto;background:var(--ink);
+  color:#D9E5DF;padding:20px 14px;
+  display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto;
+}
+.admin-side .brand{color:#fff;padding:6px 10px 18px}
+.admin-side .brand .dot{background:var(--gold)}
+.admin-side .brand small{color:#8FA39B}
+.admin-nav-item{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 12px;border-radius:12px;font-size:14px;font-weight:500;
+  color:#B9C9C2;cursor:pointer;transition:background .15s,color .15s;
+}
+.admin-nav-item .ic{width:19px;height:19px;flex:0 0 auto}
+.admin-nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.admin-nav-item.active{background:var(--green);color:#fff}
+.admin-side .side-foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.08)}
+.admin-side .side-foot .row{display:flex;align-items:center;gap:9px;font-size:12px;color:#8FA39B;margin-top:8px}
+.admin-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.admin-top{
+  position:sticky;top:0;z-index:20;
+  background:rgba(242,239,230,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  padding:16px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.admin-top h1{font-family:var(--font-display);font-size:20px;font-weight:700}
+.admin-top .sub{font-size:13px;color:var(--ink-2);margin-top:2px}
+.admin-content{padding:22px 24px 48px;max-width:1080px;width:100%}
+@media (max-width:768px){
+  .admin-layout{flex-direction:column}
+  .admin-side{
+    width:100%;height:auto;position:static;flex-direction:row;
+    flex-wrap:wrap;padding:10px;gap:6px;align-items:center;
+  }
+  .admin-side .brand{padding:4px 8px;font-size:18px}
+  .admin-side .brand small{display:none}
+  .admin-nav-item{padding:8px 11px;font-size:13px}
+  .admin-side .side-foot{display:none}
+  .admin-top{padding:13px 16px}
+  .admin-content{padding:16px 14px 40px}
+}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 16px;box-shadow:var(--shadow-sm);
+}
+.kpi .k-label{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.kpi .k-label .ic{width:15px;height:15px}
+.kpi .k-num{font-family:var(--font-display);font-size:30px;font-weight:900;margin-top:6px;line-height:1.1}
+.kpi .k-num small{font-size:15px;font-weight:700;color:var(--ink-3);margin-left:3px}
+.kpi.green .k-num{color:var(--green)}
+.kpi.orange .k-num{color:var(--orange)}
+.kpi.blue .k-num{color:var(--blue)}
+.kpi.gold .k-num{color:var(--gold)}
+
+/* 后台面板 */
+.apanel{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);margin-bottom:18px;overflow:hidden;
+}
+.apanel .ap-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 16px;border-bottom:1px solid var(--line);
+}
+.apanel .ap-head h3{font-family:var(--font-display);font-size:15px;font-weight:700}
+.apanel .ap-body{padding:6px 16px}
+.ap-table{width:100%;border-collapse:collapse}
+.ap-table th{
+  text-align:left;font-size:12px;color:var(--ink-3);font-weight:500;
+  padding:9px 8px;border-bottom:1px solid var(--line);
+}
+.ap-table td{padding:11px 8px;border-bottom:1px solid var(--line-2);vertical-align:middle;font-size:14px}
+.ap-table tr:last-child td{border-bottom:none}
+.ap-table .t-title{font-weight:500;max-width:240px}
+.ap-table .t-sub{font-size:12px;color:var(--ink-3);margin-top:2px}
+.thumb-xs{width:40px;height:40px;border-radius:9px;overflow:hidden;background:var(--paper-2);flex:0 0 auto}
+.thumb-xs img{width:100%;height:100%;object-fit:cover}
+.cell-flex{display:flex;align-items:center;gap:10px}
+.act-btn{
+  padding:6px 11px;border-radius:9px;font-size:12px;font-weight:600;
+  background:var(--paper-2);color:var(--ink-2);transition:background .15s;
+}
+.act-btn:hover{background:var(--line)}
+.act-btn.ok{background:var(--green-soft);color:var(--green)}
+.act-btn.warn{background:var(--orange-soft);color:var(--orange-deep)}
+.act-btn.danger{background:var(--danger-soft);color:var(--danger)}
+.switch{
+  width:42px;height:24px;border-radius:13px;background:var(--line-2);
+  position:relative;transition:background .18s;cursor:pointer;flex:0 0 auto;border:none;
+}
+.switch::after{
+  content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s;
+}
+.switch.on{background:var(--green)}
+.switch.on::after{transform:translateX(18px)}
+
+/* ============ 首页 Hero / 公告栏 ============ */
+.home-hero,.drive-hero{position:relative;border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.home-hero{margin:14px 16px 4px;height:176px;cursor:pointer}
+.drive-hero{margin:0 16px 6px;height:210px}
+.home-hero img,.drive-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,50,40,0) 18%,rgba(18,50,40,.78) 100%)}
+.hero-body{position:absolute;left:0;right:0;bottom:0;padding:16px 18px 17px;color:#fff}
+.hero-kicker{font-size:11px;font-weight:700;letter-spacing:2.5px;color:#FFE3A3;margin-bottom:6px}
+.hero-title{font-family:var(--font-display);font-size:23px;font-weight:900;line-height:1.3;letter-spacing:.5px}
+.hero-sub{font-size:12px;opacity:.88;margin-top:5px}
+.hero-cta{display:inline-flex;align-items:center;gap:4px;margin-top:11px;font-size:12px;font-weight:700;background:var(--orange);padding:7px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(242,100,60,.45)}
+.hero-cta .ic{width:13px;height:13px}
+
+.notice-strip{display:flex;align-items:center;gap:10px;margin:12px 16px 2px;background:var(--gold-soft);border:1px solid #EFDFB0;border-radius:13px;padding:10px 13px;color:#7A5C12;font-size:13px;cursor:pointer}
+.notice-strip>.ic{width:18px;height:18px;flex:0 0 auto}
+.notice-strip>.ic:last-child{width:14px;height:14px;margin-left:auto;opacity:.55}
+.notice-t{display:flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notice-label{font-weight:700;background:#fff;border-radius:7px;padding:2px 8px;font-size:11px;color:#8a6410;flex:0 0 auto}
+
+/* ============ 首页分类 / 板块 ============ */
+.cat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px}
+.cat-cell{display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 4px;background:var(--card);border:1px solid var(--line);border-radius:15px;font-size:12px;color:var(--ink-2);box-shadow:var(--shadow-sm)}
+.cat-cell:active{transform:scale(.97)}
+.cat-ic{width:42px;height:42px;border-radius:14px;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center}
+.cat-ic .ic{width:20px;height:20px}
+
+.board-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 16px}
+.board-chip{display:flex;align-items:center;gap:11px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow-sm);text-align:left;transition:transform .12s}
+.board-chip:active{transform:scale(.98)}
+.board-ic{width:40px;height:40px;border-radius:13px;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.board-ic .ic{width:20px;height:20px}
+.board-t{font-size:14px;font-weight:600}
+
+.safety-note{display:flex;align-items:flex-start;gap:10px;margin:16px;padding:13px 14px;background:var(--green-soft);border:1px solid #CFE4D8;border-radius:14px;font-size:12px;color:var(--green-deep)}
+.safety-note>.ic{width:20px;height:20px;flex:0 0 auto;margin-top:1px}
+.safety-note b{display:block;font-size:13px;margin-bottom:2px}
+.safety-note span{opacity:.85}
+
+.chip-row{display:flex;gap:8px;padding:14px 16px 10px;overflow-x:auto;scrollbar-width:none}
+.chip-row::-webkit-scrollbar{display:none}
+
+/* ============ 物品详情 ============ */
+.detail-img{position:relative;aspect-ratio:4/3;background:var(--paper-2)}
+.detail-img img{width:100%;height:100%;object-fit:cover}
+.detail-img .tag-c{position:absolute;left:12px;top:12px}
+.tag-c{display:inline-flex;align-items:center;gap:4px;background:rgba(255,253,248,.92);color:var(--ink-2);font-size:11px;padding:4px 9px;border-radius:9px}
+.tag-c .ic{width:12px;height:12px}
+.detail-body{padding:16px 16px 26px}
+.detail-price{font-family:var(--font-display);font-size:28px;font-weight:900;color:var(--orange)}
+.detail-price .yen{font-size:18px}
+.detail-body h1{font-size:19px;font-weight:700;margin-top:4px;line-height:1.4}
+.detail-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);margin-top:12px}
+.detail-meta .ic{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.detail-desc{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.detail-desc h3{font-size:13px;color:var(--ink-2);margin-bottom:8px}
+.detail-desc p{font-size:14px;line-height:1.75;white-space:pre-wrap}
+.seller-card{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.sc-info{flex:1;min-width:0}
+.sc-info div:first-child{font-weight:600;font-size:15px}
+.detail-actions{display:flex;align-items:center;gap:10px;margin-top:16px}
+.detail-actions .btn{flex:1}
+
+/* ============ 发布 ============ */
+.post-form{padding:16px 16px 26px}
+.pick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pick-img{border-radius:10px;overflow:hidden;border:2px solid transparent;cursor:pointer;aspect-ratio:1/1;padding:0;background:var(--paper-2)}
+.pick-img img{width:100%;height:100%;object-fit:cover}
+.pick-img.sel{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange-soft)}
+
+/* ============ 消息 / 聊天 ============ */
+.msg-dot{position:absolute;top:-2px;right:-2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
+.chat-wrap{display:flex;flex-direction:column;height:calc(100dvh - 158px);min-height:420px}
+.chat-head-hint{padding:10px 16px;text-align:center}
+.chat-body{flex:1;overflow-y:auto;padding:6px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px;align-items:flex-end}
+.msg.me{justify-content:flex-end}
+.msg-av{flex:0 0 auto}
+.bubble{max-width:74%;padding:10px 13px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.55;box-shadow:var(--shadow-sm)}
+.msg.me .bubble{background:var(--green);color:#fff;border-color:var(--green);border-bottom-right-radius:5px}
+.msg.peer .bubble{border-bottom-left-radius:5px}
+.msg-time{display:block;font-size:10px;opacity:.65;margin-top:4px;text-align:right}
+.msg.me .msg-time{color:rgba(255,255,255,.8)}
+.chat-input{display:flex;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.chat-input .input{flex:1}
+.chat-input .btn{flex:0 0 auto;border-radius:12px;padding:0 15px}
+
+/* ============ 驾校对接 ============ */
+.drive-steps{display:flex;gap:8px;margin:14px 16px 4px;flex-wrap:wrap}
+.dstep{flex:1;min-width:calc(50% - 8px);display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px;font-size:12px;color:var(--ink-2)}
+.dstep-n{width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.drive-card{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0 16px 14px;padding:14px;box-shadow:var(--shadow-sm)}
+.dc-top{display:flex;gap:12px}
+.dc-img{width:96px;height:96px;border-radius:14px;overflow:hidden;flex:0 0 auto;background:var(--paper-2)}
+.dc-img img{width:100%;height:100%;object-fit:cover}
+.dc-info{flex:1;min-width:0}
+.dc-name{font-weight:700;font-size:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dc-price{font-family:var(--font-display);font-weight:900;color:var(--orange);font-size:19px;margin-top:4px}
+.dc-price .yen{font-size:13px}
+.dc-feat{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-2);margin-top:5px}
+.dc-feat .ic{width:14px;height:14px;color:var(--gold);flex:0 0 auto}
+.dc-tags{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.dc-desc{font-size:13px;color:var(--ink-2);line-height:1.65;margin-top:11px}
+.dc-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.drive-partner{display:flex;align-items:center;gap:12px;margin:2px 16px 18px;padding:14px;background:var(--gold-soft);border:1px solid #EFDFB0;border-radius:14px}
+.dp-head{flex:1;display:flex;align-items:center;gap:10px}
+.dp-head .ic{width:22px;height:22px;color:#8a6410;flex:0 0 auto}
+.dp-head b{font-size:14px}
+.dp-head p{margin-top:2px}
+
+/* ============ 我的 ============ */
+.profile-head{display:flex;align-items:center;gap:14px;margin:16px 16px 4px;padding:18px 16px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-sm)}
+.ph-info{flex:1;min-width:0}
+.ph-name{font-family:var(--font-display);font-size:20px;font-weight:900;margin-bottom:4px}
+.vip-badge{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
+.vip-badge .ic{width:13px;height:13px}
+.stat-row{display:flex;gap:10px;margin:12px 16px 16px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 8px;text-align:center}
+.stat b{font-family:var(--font-display);font-size:20px;font-weight:900;display:block}
+.stat span{font-size:11px;color:var(--ink-3)}
+.menu-group{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 16px 14px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.menu-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px;font-size:14px;font-weight:500;border-bottom:1px solid var(--line);text-align:left}
+.menu-row:last-child{border-bottom:none}
+.menu-row:active{background:var(--paper-2)}
+.menu-ic{width:34px;height:34px;border-radius:11px;background:var(--paper-2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.menu-ic .ic{width:18px;height:18px}
+.menu-more{color:var(--ink-3);margin-left:auto;display:flex}
+.menu-more .ic{width:16px;height:16px}
+.about-box{display:flex;gap:10px;margin:4px 16px 20px;padding:13px 14px;background:var(--green-soft);border:1px solid #CFE4D8;border-radius:14px;font-size:12px;color:var(--green-deep)}
+.about-box .ic{width:18px;height:18px;flex:0 0 auto;margin-top:1px}
+.about-box b{display:block;font-size:13px;margin-bottom:2px}
+
+/* ============ 管理后台补充 ============ */
+.todo-row{display:flex;align-items:center;gap:11px;padding:12px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+.todo-row:last-child{border-bottom:none}
+.todo-row .ic{width:19px;height:19px;color:var(--green);flex:0 0 auto}
+.todo-row b{color:var(--orange)}
+.todo-row .btn{margin-left:auto}
+.board-mgmt,.notice-mgmt{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.board-mgmt:last-child,.notice-mgmt:last-child{border-bottom:none}
+.board-mgmt .board-ic{width:38px;height:38px;border-radius:12px}
+.badge.red{background:var(--danger-soft);color:var(--danger)}
+.badge .ic{width:13px;height:13px}
+.more{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--ink-3)}
+.more .ic{width:13px;height:13px}
+
+/* ============================================================
+   增强交互与动画（参考闲鱼 / 校园二手 / 驾校小程序主流模式）
+============================================================ */
+
+/* ---- 首页轮播图 ---- */
+.carousel{position:relative;margin:14px 16px 4px;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);height:176px;touch-action:pan-y}
+.carousel-track{display:flex;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.carousel-slide{flex:0 0 100%;position:relative;height:100%;cursor:pointer}
+.carousel-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.carousel-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:3}
+.carousel-dots .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:all .35s;cursor:pointer}
+.carousel-dots .dot.active{width:20px;border-radius:4px;background:#fff}
+
+/* ---- 骨架屏加载 ---- */
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.skeleton{background:linear-gradient(90deg,var(--paper-2) 25%,#f1ecdf 50%,var(--paper-2) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px}
+.sk-wrap{padding:16px}
+.sk-hero{height:176px;border-radius:20px;margin-bottom:14px}
+.sk-chips{display:flex;gap:8px;margin-bottom:14px}
+.sk-chip{width:60px;height:30px;border-radius:999px}
+.sk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sk-card{aspect-ratio:1/1.35;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.sk-card .sk-img{height:55%;border-radius:0}
+.sk-card .sk-lines{padding:10px;display:flex;flex-direction:column;gap:7px}
+.sk-line{height:11px;border-radius:5px}
+.sk-line.w70{width:70%}.sk-line.w50{width:50%}.sk-line.w40{width:40%}
+.sk-list{display:flex;flex-direction:column;gap:10px}
+.sk-row{height:72px;border-radius:14px;display:flex;gap:12px;padding:12px;align-items:center}
+.sk-av{width:44px;height:44px;border-radius:50%;flex:0 0 auto}
+.sk-form{display:flex;flex-direction:column;gap:14px}
+.sk-field{height:44px;border-radius:12px}
+.sk-field.tall{height:90px}
+
+/* ---- 页面转场（沉浸式右滑入） ---- */
+.page-slide{animation:slideInRight .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideInRight{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---- 图片淡入 ---- */
+@keyframes imgFadeIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.item-card .thumb img,.dc-img img,.carousel-slide img,.thumb-s img,.thumb-xs img{animation:imgFadeIn .5s ease}
+
+/* ---- 聊天正在输入指示器 ---- */
+.typing-indicator{display:inline-flex;gap:4px;padding:13px 15px}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);animation:typingBounce 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.15s}
+.typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+
+/* ---- 一键回顶 ---- */
+.back-top{position:fixed;right:calc(50% - 226px);bottom:100px;width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--ink-2);z-index:35;opacity:0;transform:translateY(12px);transition:all .28s;pointer-events:none}
+.back-top.show{opacity:1;transform:none;pointer-events:auto}
+.back-top .ic{width:18px;height:18px}
+@media(max-width:560px){.back-top{right:14px}}
+
+/* ---- 发布成功全屏动效 ---- */
+.success-overlay{position:fixed;inset:0;z-index:500;background:rgba(247,243,234,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fadeIn .2s ease}
+.success-ring{width:88px;height:88px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;animation:successPop .55s cubic-bezier(.2,1.5,.4,1);box-shadow:0 10px 32px rgba(27,107,80,.38)}
+.success-ring .ic{width:44px;height:44px}
+.success-title{font-family:var(--font-display);font-size:23px;font-weight:900;margin-top:22px}
+.success-sub{font-size:14px;color:var(--ink-2);margin-top:7px;text-align:center;padding:0 30px}
+.success-confetti{position:absolute;width:8px;height:8px;border-radius:2px;animation:confettiFall 1.2s ease-out forwards;opacity:0}
+@keyframes successPop{0%{transform:scale(0)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(120px) rotate(360deg);opacity:0}}
+
+/* ---- 驾校教练推荐卡 ---- */
+.coach-card{display:flex;gap:12px;padding:13px;background:var(--card);border:1px solid var(--line);border-radius:15px;margin-bottom:10px;box-shadow:var(--shadow-sm);transition:transform .15s}
+.coach-card:active{transform:scale(.985)}
+.coach-info{flex:1;min-width:0}
+.coach-name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.coach-rating{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--gold);font-weight:700;margin-top:4px}
+.coach-rating .ic{width:14px;height:14px}
+.coach-rating .count{color:var(--ink-3);font-weight:500;font-size:12px;margin-left:2px}
+.coach-meta{font-size:12px;color:var(--ink-3);margin-top:2px}
+.coach-tags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+
+/* ---- 报名流程可视化步骤（动画进度线） ---- */
+.stepper{display:flex;align-items:flex-start;margin:14px 16px 4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 10px 14px;position:relative;overflow:hidden;box-shadow:var(--shadow-sm)}
+.stepper-line{position:absolute;top:32px;left:14%;right:14%;height:2.5px;background:var(--line);border-radius:2px}
+.stepper-progress{position:absolute;top:32px;left:14%;height:2.5px;background:linear-gradient(90deg,var(--green),#3FA87A);border-radius:2px;width:0;animation:stepProgress 1.8s ease .2s forwards}
+@keyframes stepProgress{to{width:72%}}
+.step-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:9px;position:relative;z-index:2}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--paper-2);color:var(--ink-3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid var(--line);transition:all .35s}
+.step-item.done .step-num{background:var(--green);color:#fff;border-color:var(--green);animation:stepPop .45s cubic-bezier(.2,1.5,.4,1)}
+.step-item.done .step-num .ic{width:15px;height:15px}
+@keyframes stepPop{0%{transform:scale(.5)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.step-label{font-size:11px;color:var(--ink-2);text-align:center;line-height:1.35;font-weight:500}
+
+/* ---- 收藏心形弹出 ---- */
+.heart-btn{width:40px;height:40px;border-radius:50%;background:var(--paper-2);display:flex;align-items:center;justify-content:center;color:var(--ink-3);transition:all .2s;flex:0 0 auto}
+.heart-btn:active{transform:scale(.9)}
+.heart-btn.active{background:var(--orange-soft);color:var(--orange)}
+.heart-btn.active .ic{animation:heartPop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes heartPop{0%{transform:scale(.4)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+
+/* ---- 底部导航激活指示条 ---- */
+.tab{position:relative}
+.tab.active::before{content:'';position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:22px;height:3px;border-radius:2px;background:var(--green)}
+
+/* ---- 搜索栏 ---- */
+.home-search{display:flex;align-items:center;gap:8px;margin:0 16px 12px;padding:11px 15px;background:var(--card);border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink-3);box-shadow:var(--shadow-sm);cursor:pointer;transition:box-shadow .15s}
+.home-search:active{box-shadow:var(--shadow)}
+.home-search .ic{width:17px;height:17px;flex:0 0 auto}
+.market-search{display:flex;align-items:center;gap:8px;margin:12px 16px 4px;padding:10px 14px;background:var(--card);border:1px solid var(--line-2);border-radius:999px;transition:border .15s,box-shadow .15s}
+.market-search:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.market-search .ic{width:17px;height:17px;color:var(--ink-3);flex:0 0 auto}
+.ms-input{flex:1;border:none;background:transparent;outline:none;font-size:14px;color:var(--ink)}
+.ms-input::placeholder{color:var(--ink-3)}
+
+/* ---- 商品卡片增强：原价删除线 / 卖家 / 想要数 ---- */
+.item-card .orig-price{font-size:11px;color:var(--ink-3);text-decoration:line-through;margin-left:5px;font-weight:400}
+.item-card .seller-row{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:11px;color:var(--ink-3);border-top:1px dashed var(--line);padding-top:7px}
+.item-card .seller-row .av{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:700;flex:0 0 auto}
+.item-card .seller-row .wants{margin-left:auto;color:var(--orange);font-weight:600;display:flex;align-items:center;gap:3px}
+.item-card .seller-row .wants .ic{width:11px;height:11px}
+
+/* ---- KPI 数字滚动 ---- */
+.k-num .counter{display:inline-block}
+
+/* ---- 驾校专区顶部 Tab ---- */
+.drive-tabs{display:flex;gap:0;margin:0 16px 12px;background:var(--paper-2);border-radius:12px;padding:4px}
+.drive-tab{flex:1;padding:8px 0;text-align:center;font-size:13px;font-weight:600;color:var(--ink-3);border-radius:9px;transition:all .25s;cursor:pointer}
+.drive-tab.active{background:var(--card);color:var(--green);box-shadow:var(--shadow-sm)}
+</style>
+</head>
+<body>
+
+<!-- 学生端 App 外壳 -->
+<div id="app">
+  <header id="appHeader"></header>
+  <main id="appMain"></main>
+  <nav id="tabbar"></nav>
+</div>
+
+<!-- 管理后台外壳 -->
+<div id="admin" hidden>
+  <div class="admin-layout">
+    <aside class="admin-side" id="adminSide"></aside>
+    <div class="admin-body">
+      <header class="admin-top" id="adminTop"></header>
+      <main class="admin-content" id="adminContent"></main>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<button class="back-top" id="backTop" aria-label="回到顶部"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<script>
+/* ============================================================
+   图标库（手写内联 SVG）
+============================================================ */
+const I = {
+  home:'<path d="M3 10.6 12 3.4l9 7.2"/><path d="M5.5 9.4V20h13V9.4"/><path d="M9.5 20v-5.5h5V20"/>',
+  grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  chat:'<path d="M21 11.8A8.8 8.8 0 0 1 12.3 20a8.6 8.6 0 0 1-5.8-2.2L3 20l1.9-3.4A8.7 8.7 0 0 1 3 11.8 8.8 8.8 0 0 1 12 3a8.8 8.8 0 0 1 9 8.8Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+  user:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+  car:'<path d="M4.2 15.5V9.6l2.2-4.4a2 2 0 0 1 1.8-1.1h7.6a2 2 0 0 1 1.8 1.1L19.8 9.6v5.9"/><rect x="3.2" y="9.6" width="17.6" height="6.2" rx="1.7"/><path d="M7 15.9c.7.5 1.2 1.4 1.2 2.3"/><path d="M17 15.9c-.7.5-1.2 1.4-1.2 2.3"/>',
+  pin:'<path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10Z"/><circle cx="12" cy="10.8" r="2.4"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  bell:'<path d="M6 15.8v-5a6 6 0 0 1 12 0v5l1.3 2.4H4.7L6 15.8Z"/><path d="M10 20.2a2.2 2.2 0 0 0 4 0"/>',
+  back:'<path d="M14.5 5 7.5 12l7 7"/>',
+  chevron:'<path d="M9 5.5 15.5 12 9 18.5"/>',
+  send:'<path d="M21.5 2.5 11 13"/><path d="M21.5 2.5 15 21.5l-4-8.5-8.5-4L21.5 2.5Z"/>',
+  check:'<path d="M4.5 12.5l5 5L19.5 7"/>',
+  x:'<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>',
+  edit:'<path d="M15.5 5.5l3 3M5 19l3.5-1 9.8-9.8a2.1 2.1 0 0 0-3-3L5.5 15 5 19Z"/>',
+  trash:'<path d="M4 6.5h16M9.5 6.5V4.5h5v2M6.5 6.5 7.5 20h9l1-13.5"/><path d="M10 9.8v6.4M14 9.8v6.4"/>',
+  ban:'<circle cx="12" cy="12" r="8.5"/><path d="M5.5 5.5l13 13"/>',
+  tag:'<path d="M3.5 3.5h7.2L20 12.8 12.8 20 3.5 10.7V3.5Z"/><circle cx="8.4" cy="8.4" r="1.4"/>',
+  sliders:'<path d="M4 7.5h8.5M16.5 7.5H20M4 16.5h3M11 16.5h9"/><circle cx="14.5" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/>',
+  cart:'<circle cx="9.5" cy="18.6" r="1.4"/><circle cx="17" cy="18.6" r="1.4"/><path d="M3 4h2.2l2.2 10a1.6 1.6 0 0 0 1.5 1.2h7.9a1.6 1.6 0 0 0 1.5-1.2l1.4-6.4H6.4"/>',
+  bolt:'<path d="M13 3 5 13.5h5L10 21l8-10.5h-5L13 3Z"/>',
+  briefcase:'<rect x="3.5" y="7" width="17" height="12" rx="1.8"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7M3.5 12.5h17"/>',
+  shield:'<path d="M12 3.5 19 6v5.5c0 4.4-2.8 7.6-7 9-4.2-1.4-7-4.6-7-9V6l7-2.5Z"/><path d="M9 12l2.2 2.2L15.5 9.8"/>',
+  phone:'<path d="M5.5 3.8h3l1.5 4-1.9 1.5a12.5 12.5 0 0 0 6.6 6.6l1.5-1.9 4 1.5v3a1.9 1.9 0 0 1-2.1 1.9C10 20 4 14 3.6 5.9a1.9 1.9 0 0 1 1.9-2.1Z"/>',
+  eye:'<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+  heart:'<path d="M12 19.8s-7.4-4.6-7.4-9.8A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.4 2.6c0 5.2-7.4 9.8-7.4 9.8Z"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>',
+  refresh:'<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5V8h-4.5"/>',
+  shop:'<path d="M4 9h16l-1.2 11H5.2L4 9Z"/><path d="M8.5 9a3.5 3.5 0 0 1 7 0"/>',
+  doc:'<path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4"/>',
+  users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M15.5 5.8a3.2 3.2 0 0 1 0 5.4M17.5 13.4a6 6 0 0 1 3.5 5.6"/>',
+  layers:'<path d="M12 3.5 20 8l-8 4.5L4 8l8-4.5Z"/><path d="m4 12 8 4.5 8-4.5"/><path d="m4 15.5 8 4.5 8-4.5"/>',
+  megaphone:'<path d="M4 10.5V8h2l9-4v15l-9-4H4v-3"/><path d="M15 8.5a3.5 3.5 0 0 1 0 7"/>',
+  clipboard:'<rect x="5" y="4.5" width="14" height="17" rx="1.6"/><path d="M9 4.5V3.6A.9.9 0 0 1 9.9 3h4.2a.9.9 0 0 1 .9.9v.9M9 10h6M9 14h4"/>',
+  info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8h.01"/>'
+};
+function icon(n,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>';}
+
+/* ============================================================
+   模拟数据（种子）
+============================================================ */
+const IMG = {
+  bike:'https://aka.doubaocdn.com/s/aWRn8Q6QIl',
+  books:'https://aka.doubaocdn.com/s/t0tN7Glgiy',
+  guitar:'https://aka.doubaocdn.com/s/nug6nUVhHj',
+  lamp:'https://aka.doubaocdn.com/s/KVTTGf9u2p',
+  fridge:'https://aka.doubaocdn.com/s/lA25fTBgz3',
+  printer:'https://aka.doubaocdn.com/s/RGFrUnVcyq',
+  yoga:'https://aka.doubaocdn.com/s/g3vsWDjP9A',
+  scooter:'https://aka.doubaocdn.com/s/UoVSIh9B7g',
+  driving:'https://aka.doubaocdn.com/s/tis6oUD6hx',
+  campus:'https://aka.doubaocdn.com/s/BMYgoX34rz'
+};
+const CATS = ['全部','数码','书籍','生活','出行','运动'];
+const CAT_ICON = {数码:'bolt',书籍:'doc',生活:'shop',出行:'car',运动:'heart'};
+
+/* 首页轮播图（参考闲鱼 / 校园平台首页 Banner 模式） */
+const SLIDES = [
+  {img:IMG.driving, kicker:'驾校对接 · 学生专属价', title:'学车找校圈\n报名立减 500', sub:'合作驾校 · 校门口接送 · 站内直聊站长', cta:'去看看', go:'#/driving'},
+  {img:IMG.campus, kicker:'二手集市 · 校内当面交易', title:'闲置不浪费\n转手换钱花', sub:'9成新好物 · 学生价 · 平台审核担保', cta:'逛集市', go:'#/market'},
+  {img:IMG.bike, kicker:'发布闲置 · 30秒快速上架', title:'你的闲置\n是别人的刚需', sub:'免费发布 · 自动曝光 · 快速出手', cta:'去发布', go:'#/post'}
+];
+
+/* 驾校推荐教练（参考驾校小程序教练推荐模块） */
+const COACHES = [
+  {id:'co1', name:'王教练', rating:4.9, students:328, reviews:86, tags:['科二王牌','耐心细致','不骂人'], color:'#1B6B50', school:'锦程驾校'},
+  {id:'co2', name:'李教练', rating:4.8, students:256, reviews:64, tags:['科三专家','幽默风趣','约考快'], color:'#3E6FA8', school:'绿茵驾校'},
+  {id:'co3', name:'张教练', rating:4.9, students:412, reviews:103, tags:['通过率98%','女教练','细心'], color:'#B04A6E', school:'远航驾校'}
+];
+
+function seed(){
+  return {
+    me:{id:'u0',name:'站长',role:'admin',color:'#1B6B50',intro:'校圈平台负责人：负责二手审核、驾校对接、业务拓展。你拥有平台最高管理权限。'},
+    users:[
+      {id:'u0',name:'站长',color:'#1B6B50',role:'admin',intro:'平台负责人',status:'active'},
+      {id:'u2',name:'林同学',color:'#3E6FA8',role:'student',intro:'机械学院大二',status:'active'},
+      {id:'u3',name:'陈同学',color:'#8A5A2B',role:'student',intro:'经管学院大三',status:'active'},
+      {id:'u4',name:'赵学长',color:'#7B4AA8',role:'student',intro:'艺术学院大四',status:'active'},
+      {id:'u5',name:'王学姐',color:'#B04A6E',role:'student',intro:'外语学院研一',status:'active'},
+      {id:'u6',name:'小李',color:'#2E7D6B',role:'student',intro:'计算机学院大二',status:'active'},
+      {id:'u7',name:'阿哲',color:'#5A6EC2',role:'student',intro:'信息学院大三',status:'active'},
+      {id:'u8',name:'小美',color:'#C2713A',role:'student',intro:'教育学院大二',status:'active'},
+      {id:'u9',name:'大刘',color:'#3B7A57',role:'student',intro:'土木学院大四',status:'active'}
+    ],
+    items:[
+      {id:'i1',title:'二手山地自行车 九成新 变速顺畅',cat:'出行',price:350,img:IMG.bike,desc:'大二买的，骑了一年多，车况很好，换校区带不走了，诚心出。变速顺畅，刹车刚换过，送一把车锁。面交优先，可小刀。',seller:'林同学',sellerId:'u2',loc:'宿舍2栋 · 可自提',time:'2小时前',status:'on',views:95,tag:'可小刀'},
+      {id:'i2',title:'高等数学第七版 上下册 期末出',cat:'书籍',price:25,img:IMG.books,desc:'期末考完闲置，几乎全新，里面有一些笔记，介意勿拍。上下册一起出，25 块打包。',seller:'陈同学',sellerId:'u3',loc:'图书馆门口',time:'昨天',status:'on',views:41,tag:''},
+      {id:'i3',title:'民谣吉他 40寸 送琴包变调夹',cat:'生活',price:480,img:IMG.guitar,desc:'学了半年闲置，音色不错，面板无磕碰。送琴包、变调夹、拨片一整套。面交优先。',seller:'赵学长',sellerId:'u4',loc:'艺术楼',time:'前天',status:'on',views:76,tag:'可小刀'},
+      {id:'i4',title:'LED护眼台灯 三档无频闪',cat:'数码',price:30,img:IMG.lamp,desc:'宿舍换灯闲置，三档亮度，无频闪，插电款，用过几个月，很新。',seller:'王学姐',sellerId:'u5',loc:'宿舍5栋',time:'3天前',status:'on',views:58,tag:''},
+      {id:'i5',title:'宿舍迷你冰箱 制冷正常',cat:'生活',price:150,img:IMG.fridge,desc:'毕业出，制冷正常，容量不大但宿舍够用。送几瓶饮料，自提。',seller:'小李',sellerId:'u6',loc:'宿舍3栋 · 自提',time:'昨天',status:'on',views:112,tag:'自提'},
+      {id:'i6',title:'桌面打印机 打印复印扫描一体',cat:'数码',price:220,img:IMG.printer,desc:'打印复印扫描一体机，耗材还有一半，宿舍打资料方便，毕业出。',seller:'阿哲',sellerId:'u7',loc:'教学楼',time:'2天前',status:'on',views:67,tag:'可小刀'},
+      {id:'i7',title:'瑜伽垫 加厚款 浅紫',cat:'运动',price:15,img:IMG.yoga,desc:'用了几次闲置，加厚款，干净，附赠收纳绑带。',seller:'小美',sellerId:'u8',loc:'操场',time:'4天前',status:'on',views:23,tag:''},
+      {id:'i8',title:'电动滑板车 续航20公里 可折叠',cat:'出行',price:600,img:IMG.scooter,desc:'骑了不到半年，续航20公里，可折叠带上宿舍，雨天少骑。',seller:'大刘',sellerId:'u9',loc:'宿舍1栋 · 自提',time:'上周',status:'off',views:134,tag:'自提'},
+      {id:'i9',title:'高等数学+线性代数 教材打包',cat:'书籍',price:45,img:IMG.books,desc:'校圈自营闲置：教材打包出，适合大一新生。页面整洁，附赠复习资料。',seller:'站长',sellerId:'u0',loc:'校圈自营',time:'3天前',status:'on',views:39,tag:'自营'}
+    ],
+    driving:[
+      {id:'d1',name:'锦程驾校',tag:'大学生特惠',price:3980,img:IMG.driving,feature:'报名立减500 + 送模拟考试费',tags:['校门口接送','科二科三通过率高','教练耐心不骂人'],desc:'与校圈官方合作驾校，学员报名走校园通道，享专属优惠。训练场距校区 15 分钟车程，有接送。'},
+      {id:'d2',name:'绿茵驾校',tag:'周末班首选',price:3680,img:IMG.campus,feature:'0 息分期 + 送科一题库',tags:['周末/寒暑假班','一人一车','科二科三 98% 通过'],desc:'主打周末与假期集中班，适合在校生利用课余时间学车。一人一车练车，约考快。'},
+      {id:'d3',name:'远航驾校',tag:'全城接练',price:4280,img:IMG.driving,feature:'免费补考 + 三人团报各减300',tags:['市区多场地','免费补考','客服在线'],desc:'市区多个训练场地可选，练车时间灵活，挂科免费补考，客服响应快。'}
+    ],
+    chats:[
+      {id:'c1',peerId:'u2',peerName:'林同学',color:'#3E6FA8',title:'二手山地自行车',last:'好的，周末见～',time:'今天 09:41',unread:0,pin:false},
+      {id:'c2',peerId:'u4',peerName:'赵学长',color:'#7B4AA8',title:'民谣吉他',last:'价格还可以再商量',time:'昨天 18:22',unread:0,pin:false},
+      {id:'c3',peerId:'u5',peerName:'王学姐',color:'#B04A6E',title:'LED台灯',last:'好的，我看看',time:'前天 21:05',unread:1,pin:false},
+      {id:'c4',peerId:'u9',peerName:'小何',color:'#2E7D6B',title:'驾校咨询',last:'想了解锦程驾校的周末班怎么报名',time:'今天 08:20',unread:2,pin:true}
+    ],
+    messages:{
+      c1:[
+        {from:'me',text:'你好，自行车还在吗？',time:'今天 09:31'},
+        {from:'u2',text:'在的，九成新，变速顺畅，骑得很少。',time:'今天 09:35'},
+        {from:'me',text:'350 能小刀吗？',time:'今天 09:38'},
+        {from:'u2',text:'可以，350 包送一把车锁，周末看车都行。',time:'今天 09:41'}
+      ],
+      c2:[
+        {from:'me',text:'学长，吉他还在吗？',time:'昨天 18:00'},
+        {from:'u4',text:'在的，音色不错，基本没磕碰。',time:'昨天 18:10'},
+        {from:'me',text:'480 有点超预算，能便宜点吗？',time:'昨天 18:18'},
+        {from:'u4',text:'价格还可以再商量，面交聊。',time:'昨天 18:22'}
+      ],
+      c3:[
+        {from:'u5',text:'台灯是插电款，三档亮度，很新的。',time:'前天 20:58'},
+        {from:'me',text:'好的，那我考虑一下，晚点回你。',time:'前天 21:03'},
+        {from:'u5',text:'好的，我看看。',time:'前天 21:05'}
+      ],
+      c4:[
+        {from:'u9',text:'你好，我看到校圈上有驾校对接，想了解一下锦程驾校的周末班怎么报名？',time:'今天 08:14'},
+        {from:'me',text:'你好～锦程周末班 3980 元，学生报名立减 500，还送模拟费，校门口接送。',time:'今天 08:17'},
+        {from:'u9',text:'那报名流程是怎么样的？需要什么材料？',time:'今天 08:20'}
+      ]
+    },
+    leads:[
+      {id:'l1',name:'张同学',phone:'138****2671',school:'锦程驾校',plan:'C1 · 周末班',note:'想周末上午练车，离宿舍近一点最好',status:'new',type:'学员咨询',time:'今天 10:12'},
+      {id:'l2',name:'刘同学',phone:'186****9034',school:'绿茵驾校',plan:'C1 · 假期班',note:'暑假想集中时间学完',status:'contacted',type:'学员咨询',time:'昨天 16:40'},
+      {id:'l3',name:'王教练（锦程驾校）',phone:'159****1120',school:'锦程驾校',plan:'—',note:'想谈校园代理合作，可给学生专属价',status:'done',type:'驾校合作',time:'3天前'}
+    ],
+    boards:[
+      {id:'b1',name:'二手集市',desc:'学生二手物品挂售与求购',icon:'cart',status:'on'},
+      {id:'b2',name:'驾校对接',desc:'合作驾校展示与报名对接',icon:'car',status:'on'},
+      {id:'b3',name:'校园跑腿',desc:'代取快递、代买等跑腿服务',icon:'bolt',status:'off'},
+      {id:'b4',name:'家教兼职',desc:'家教、实习与兼职信息发布',icon:'briefcase',status:'off'}
+    ],
+    notices:[
+      {id:'n1',title:'平台全新改版上线',body:'校圈支持二手挂售、站内私聊、驾校对接，注册即可发布，交易请当面验货。',date:'2026-08-30'},
+      {id:'n2',title:'二手交易安全提示',body:'建议校内当面交易、先验货再付款，谨防私下转账骗局，遇到问题及时联系站长。',date:'2026-08-28'}
+    ]
+  };
+}
+
+/* ============================================================
+   状态存储（localStorage 持久化，带重置）
+============================================================ */
+const LS_KEY = 'campus-platform-v1';
+let DB;
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){DB = JSON.parse(raw); if(!DB.items) throw 0;}
+    else DB = seed();
+  }catch(e){ DB = seed(); }
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){} }
+function resetDB(){ DB = seed(); save(); }
+load(); if(!DB) resetDB();
+/* 数据迁移：给旧版/种子数据补充原价、想要数、收藏等字段 */
+(function migrate(){
+  const _enrich = {i1:[499,12],i2:[45,8],i3:[680,15],i4:[59,6],i5:[299,20],i6:[399,11],i7:[39,4],i8:[899,23],i9:[68,5]};
+  DB.items.forEach(it=>{
+    if(it.originalPrice===undefined){ it.originalPrice = _enrich[it.id]?_enrich[it.id][0]:null; }
+    if(it.wants===undefined){ it.wants = _enrich[it.id]?_enrich[it.id][1]:(Math.floor(Math.random()*6)+2); }
+  });
+  if(!DB.favorites) DB.favorites = [];
+  save();
+})();
+
+/* ============================================================
+   工具函数
+============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '<span class="yen">¥</span>'+Number(n).toLocaleString();
+function uid(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+let toastTimer = null;
+function toast(msg,type){
+  const box = $('#toast');
+  const el = document.createElement('div');
+  el.className = 'toast-item '+(type||'');
+  el.innerHTML = icon(type==='err'?'x':type==='ok'?'check':'info') + esc(msg);
+  box.appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .3s,transform .3s'; el.style.opacity='0'; el.style.transform='translateY(-6px)'; setTimeout(()=>el.remove(),300); },2200);
+}
+
+/* 发布成功全屏动效（对勾弹出 + 彩纸） */
+function showSuccess(title, sub){
+  const overlay = document.createElement('div');
+  overlay.className = 'success-overlay';
+  const colors = ['#1B6B50','#F2643C','#E3AC2E','#3E6FA8','#B04A6E'];
+  let confetti = '';
+  for(let i=0;i<16;i++){
+    const left = 15 + Math.random()*70;
+    const delay = (Math.random()*0.35).toFixed(2);
+    const w = 6 + Math.random()*6;
+    confetti += '<span class="success-confetti" style="left:'+left+'%;top:40%;width:'+w+'px;height:'+w+'px;background:'+colors[i%colors.length]+';animation-delay:'+delay+'s"></span>';
+  }
+  overlay.innerHTML = confetti +
+    '<div class="success-ring">'+icon('check')+'</div>'+
+    '<div class="success-title">'+esc(title)+'</div>'+
+    '<div class="success-sub">'+esc(sub||'')+'</div>';
+  document.body.appendChild(overlay);
+  setTimeout(()=>{ overlay.style.transition='opacity .35s'; overlay.style.opacity='0'; setTimeout(()=>overlay.remove(),350); }, 1600);
+}
+
+function avatarHtml(u,cls){
+  const c = u.color||'#1B6B50';
+  return '<span class="avatar '+(cls||'')+'" style="background:'+c+'">'+esc((u.name||'?').slice(0,1))+'</span>';
+}
+function userById(id){ return DB.users.find(u=>u.id===id)||{id,color:'#888',name:'用户'}; }
+
+/* ============================================================
+   路由
+============================================================ */
+function parseHash(){
+  const h = location.hash.replace(/^#\/?/,'');
+  const qi = h.indexOf('?');
+  const path = (qi>=0?h.slice(0,qi):h)||'home';
+  const query = {};
+  if(qi>=0) h.slice(qi+1).split('&').forEach(p=>{ if(!p)return; const i=p.indexOf('='); const k=i>=0?decodeURIComponent(p.slice(0,i)):p; const v=i>=0?decodeURIComponent(p.slice(i+1)):''; query[k]=v; });
+  return {path:'/'+path, query};
+}
+function go(hash){ if(location.hash===hash){ render(); } else { location.hash = hash; } }
+
+/* ============================================================
+   视图渲染（学生端）
+============================================================ */
+function renderApp(){
+  const app=$('#app'), admin=$('#admin');
+  app.hidden=false; admin.hidden=true;
+  const {path,query}=parseHash();
+  const header=$('#appHeader'), main=$('#appMain'), tab=$('#tabbar');
+
+  /* ---------- 顶部导航 ---------- */
+  if(path==='/home'){
+    header.innerHTML =
+      '<div class="head-inner">'+
+        '<div class="brand"><span class="dot"></span>校圈<small>校园生活对接平台</small></div>'+
+        '<button class="btn btn-ghost btn-sm" style="margin-left:auto" data-go="/profile">'+icon('user')+' 我的</button>'+
+      '</div>';
+  } else if(path==='/chat'){
+    const c = DB.chats.find(x=>x.id===query.id);
+    header.innerHTML =
+      '<div class="head-inner">'+
+        '<button class="btn btn-soft btn-sm" data-back aria-label="返回">'+icon('back')+'</button>'+
+        avatarHtml(userById(c?c.peerId:'u0'),'sm')+
+        '<div><div style="font-weight:600;font-size:15px">'+esc(c?c.peerName:'会话')+'</div>'+
+        '<div class="micro">'+(c&&c.title?esc(c.title):'')+'</div></div>'+
+      '</div>';
+  } else {
+    const titles = {'/market':'二手集市','/post':'发布闲置','/messages':'私信','/driving':'驾校对接','/item':'物品详情','/profile':'我的'};
+    header.innerHTML =
+      '<div class="head-inner">'+
+        '<button class="btn btn-soft btn-sm" data-back aria-label="返回">'+icon('back')+'</button>'+
+        '<div style="font-family:var(--font-display);font-weight:700;font-size:17px">'+esc(titles[path]||'校圈')+'</div>'+
+      '</div>';
+  }
+
+  /* ---------- 主体 ---------- */
+  let html='';
+  if(path==='/home') html = viewHome();
+  else if(path==='/market') html = viewMarket(query);
+  else if(path==='/item') html = viewItem(query);
+  else if(path==='/post') html = viewPost();
+  else if(path==='/messages') html = viewMessages();
+  else if(path==='/chat') html = viewChat(query.id);
+  else if(path==='/driving') html = viewDriving();
+  else if(path==='/profile') html = viewProfile();
+  else { location.hash='#/home'; return; }
+  const secondary = ['/item','/chat','/post','/driving','/messages','/profile'].indexOf(path)>=0;
+  main.innerHTML = '<section class="'+(secondary?'page-slide':'')+'">'+html+'</section>';
+  if(path==='/home') startCarousel();
+  if(path==='/market'){
+    const inp=$('#marketSearch');
+    if(inp) inp.addEventListener('input', function(){
+      const kw=this.value.trim().toLowerCase();
+      let visible=0;
+      document.querySelectorAll('#marketGrid .item-card').forEach(card=>{
+        const show=!kw||(card.dataset.title||'').toLowerCase().indexOf(kw)>=0;
+        card.style.display=show?'':'none';
+        if(show) visible++;
+      });
+      const empty=$('#searchEmpty');
+      if(empty) empty.style.display=(kw&&visible===0)?'':'none';
+    });
+  }
+
+  /* ---------- 底部标签栏 ---------- */
+  const active = path==='/home'?'home':path==='/market'?'market':path==='/messages'?'messages':path==='/profile'?'profile':null;
+  const unread = DB.chats.reduce((s,c)=>s+c.unread,0);
+  const tabHtml = (key,label,icn,to)=>{
+    const isA = active===key;
+    const badge = key==='messages'&&unread>0 ? '<span class="tab-badge">'+Math.min(unread,99)+'</span>' : '';
+    return '<button class="tab'+(isA?' active':'')+'" data-go="'+to+'" aria-label="'+label+'"><span class="tab-wrap">'+icon(icn)+badge+'<span>'+label+'</span></span></button>';
+  };
+  tab.innerHTML =
+    tabHtml('home','首页','home','#/home')+
+    tabHtml('market','集市','grid','#/market')+
+    '<button class="tab-raise" data-go="#/post" aria-label="发布"><span class="tab-wrap">'+icon('plus')+'</span></button>'+
+    tabHtml('messages','消息','chat','#/messages')+
+    tabHtml('profile','我的','user','#/profile');
+  window.scrollTo(0,0);
+}
+
+/* ---------- 首页轮播图 ---------- */
+let _carouselIdx=0;
+function carouselHTML(){
+  const slides = SLIDES.map((s,i)=>
+    '<div class="carousel-slide" data-slide-go="'+s.go+'" data-idx="'+i+'">'+
+      '<img src="'+s.img+'" alt="'+esc(s.title.replace(/\n/g,' '))+'">'+
+      '<div class="hero-veil"></div>'+
+      '<div class="hero-body">'+
+        '<div class="hero-kicker">'+esc(s.kicker)+'</div>'+
+        '<div class="hero-title">'+esc(s.title).replace(/\n/g,'<br>')+'</div>'+
+        '<div class="hero-sub">'+esc(s.sub)+'</div>'+
+        '<span class="hero-cta">'+esc(s.cta)+' '+icon('chevron')+'</span>'+
+      '</div>'+
+    '</div>').join('');
+  const dots = SLIDES.map((_,i)=>'<span class="dot'+(i===0?' active':'')+'" data-dot="'+i+'"></span>').join('');
+  return '<div class="carousel" id="homeCarousel"><div class="carousel-track" id="carouselTrack">'+slides+'</div><div class="carousel-dots">'+dots+'</div></div>';
+}
+function startCarousel(){
+  const track=$('#carouselTrack'); if(!track) return;
+  _carouselIdx=0;
+  const dots=document.querySelectorAll('#homeCarousel .dot');
+  const goTo=(i)=>{
+    _carouselIdx=(i+SLIDES.length)%SLIDES.length;
+    track.style.transform='translateX(-'+(_carouselIdx*100)+'%)';
+    dots.forEach((d,j)=>d.classList.toggle('active',j===_carouselIdx));
+  };
+  const restart=()=>{ clearInterval(_carouselTimer); _carouselTimer=setInterval(()=>goTo(_carouselIdx+1),4200); };
+  restart();
+  dots.forEach(d=>d.addEventListener('click',()=>{ goTo(parseInt(d.dataset.dot,10)); restart(); }));
+  let sx=0,dx=0;
+  const el=$('#homeCarousel');
+  el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;dx=0;},{passive:true});
+  el.addEventListener('touchmove',e=>{dx=e.touches[0].clientX-sx;},{passive:true});
+  el.addEventListener('touchend',()=>{ if(Math.abs(dx)>40){ goTo(_carouselIdx+(dx<0?1:-1)); restart(); } });
+}
+
+/* ---------- 首页 ---------- */
+function viewHome(){
+  const onBoards = DB.boards.filter(b=>b.status==='on');
+  const items = DB.items.filter(i=>i.status==='on').slice(0,6);
+  const notices = DB.notices;
+  let boardHtml = onBoards.map(b=>
+    '<button class="board-chip" data-go="'+(b.id==='b1'?'#/market':b.id==='b2'?'#/driving':'#')+'" style="'+(b.status!=='on'?'opacity:.55':'')+'">'+
+      '<span class="board-ic">'+icon(b.icon)+'</span><span class="board-t">'+esc(b.name)+'</span>'+
+    '</button>').join('');
+  if(!onBoards.length) boardHtml = '<div class="micro">暂无上线的业务板块，可在管理后台开启。</div>';
+  return ''+
+  /* 搜索栏 */
+  '<div class="home-search" data-go="#/market">'+icon('search')+'<span>搜索二手物品、驾校、教练…</span></div>'+
+  /* 首页轮播图 */
+  carouselHTML()+
+
+  /* 公告栏 */
+  '<div class="notice-strip" data-go="#/profile">'+
+    icon('megaphone')+'<span class="notice-t"><span class="notice-label">公告</span>'+esc(notices[0]?notices[0].title:'')+'</span>'+
+    icon('chevron')+
+  '</div>'+
+
+  /* 分类快捷入口 */
+  '<div class="section-title"><h2>逛逛分类</h2><button class="more" data-go="#/market">全部 '+icon('chevron')+'</button></div>'+
+  '<div class="cat-row">'+
+    CATS.filter(c=>c!=='全部').map(c=>
+      '<button class="cat-cell" data-go="#/market?cat='+encodeURIComponent(c)+'"><span class="cat-ic">'+icon(CAT_ICON[c]||'tag')+'</span><span>'+c+'</span></button>'
+    ).join('')+
+    '<button class="cat-cell" data-go="#/post"><span class="cat-ic" style="background:var(--orange-soft);color:var(--orange)">'+icon('plus')+'</span><span>发布</span></button>'+
+  '</div>'+
+
+  /* 业务板块（可扩展） */
+  '<div class="section-title"><h2>业务板块</h2><span class="micro">管理后台可自由开启</span></div>'+
+  '<div class="board-grid">'+boardHtml+'</div>'+
+
+  /* 热卖闲置 */
+  '<div class="section-title"><h2>热门闲置</h2><button class="more" data-go="#/market">进集市 '+icon('chevron')+'</button></div>'+
+  '<div class="item-grid">'+items.map(itemCard).join('')+'</div>'+
+
+  '<div class="safety-note">'+icon('shield')+'<div><b>交易安全提示</b><span>校内当面交易 · 先验货再付款 · 谨防私下转账</span></div></div>';
+}
+
+function itemCard(it){
+  const seller = userById(it.sellerId);
+  return '<div class="item-card" data-title="'+esc(it.title)+'" data-go="#/item?id='+it.id+'">'+
+    '<span class="pin"></span>'+
+    '<div class="thumb"><img src="'+it.img+'" alt="'+esc(it.title)+'" loading="lazy">'+
+      '<span class="tag-c">'+icon(CAT_ICON[it.cat]||'tag')+esc(it.cat)+'</span>'+
+      (it.status!=='on'?'<div class="off-cover">已下架</div>':'')+
+    '</div>'+
+    '<div class="body">'+
+      '<div class="title">'+esc(it.title)+'</div>'+
+      '<div class="row"><span class="price">'+money(it.price)+(it.originalPrice?'<span class="orig-price">'+money(it.originalPrice)+'</span>':'')+'</span>'+
+        '<span class="meta">'+icon('pin')+esc(it.loc.split('·')[0])+'</span></div>'+
+      '<div class="seller-row">'+
+        '<span class="av" style="background:'+seller.color+'">'+esc(seller.name.slice(0,1))+'</span>'+
+        '<span>'+esc(seller.name)+'</span>'+
+        '<span class="wants">'+icon('heart')+(it.wants||0)+'人想要</span>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+
+/* ---------- 集市（分类） ---------- */
+function viewMarket(query){
+  const cat = query.cat||'全部';
+  const list = DB.items.filter(i=> (cat==='全部'||i.cat===cat) );
+  const chips = CATS.map(c=>'<button class="chip'+(c===cat?' active':'')+'" data-go="#/market?cat='+encodeURIComponent(c)+'">'+c+'</button>').join('');
+  return '<div class="market-search">'+icon('search')+'<input id="marketSearch" class="ms-input" placeholder="搜索物品名称…"></div>'+
+    '<div class="chip-row">'+chips+'</div>'+
+    (list.length?'<div class="item-grid" id="marketGrid">'+list.map(itemCard).join('')+'</div>'
+      :'<div class="empty">'+icon('shop')+'<div>该分类下还没有闲置</div><p class="micro">去发布你的第一件闲置吧</p></div>')+
+    '<div class="empty" id="searchEmpty" style="display:none">'+icon('search')+'<div>没有找到相关物品</div><p class="micro">换个关键词试试</p></div>';
+}
+
+/* ---------- 物品详情 ---------- */
+function viewItem(query){
+  const it = DB.items.find(i=>i.id===query.id);
+  if(!it) return '<div class="empty">'+icon('info')+'<div>物品不存在或已删除</div></div>';
+  const seller = userById(it.sellerId);
+  return '<div class="detail">'+
+    '<div class="detail-img"><img src="'+it.img+'" alt="'+esc(it.title)+'"><span class="tag-c">'+esc(it.cat)+'</span>'+(it.status!=='on'?'<div class="off-cover">已下架</div>':'')+'</div>'+
+    '<div class="detail-body">'+
+      '<div class="detail-price">'+money(it.price)+'</div>'+
+      '<h1>'+esc(it.title)+'</h1>'+
+      (it.tag?'<span class="chip chip-orange" style="margin-top:10px">'+icon('tag')+esc(it.tag)+'</span>':'')+
+      '<div class="detail-meta">'+icon('pin')+esc(it.loc)+'　'+icon('clock')+esc(it.time)+'　'+icon('eye')+it.views+' 人浏览</div>'+
+      '<div class="detail-desc"><h3>物品描述</h3><p>'+esc(it.desc)+'</p></div>'+
+      '<div class="seller-card" data-go="#/chat?id='+(chatOf(it.sellerId,it.title))+'">'+
+        avatarHtml(seller)+
+        '<div class="sc-info"><div>'+esc(seller.name)+'</div><div class="micro">'+esc(seller.intro||'校圈用户')+'</div></div>'+
+        '<span class="badge green">'+icon('shield')+' 实名认证</span>'+
+      '</div>'+
+      '<div class="safety-note">'+icon('shield')+'<div><b>安全提醒</b><span>建议当面交易，先验货再付款，谨防私下转账</span></div></div>'+
+      '<div class="detail-actions">'+
+        '<button class="heart-btn'+(DB.favorites.indexOf(it.id)>=0?' active':'')+'" data-fav="'+it.id+'" aria-label="收藏">'+icon('heart')+'</button>'+
+        '<button class="btn btn-ghost btn-lg" data-go="#/chat?id='+(chatOf(it.sellerId,it.title))+'">'+icon('chat')+' 联系卖家</button>'+
+        '<button class="btn btn-accent btn-lg" data-want="'+it.id+'">'+icon('send')+' 我想要</button>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+function chatOf(peerId,title){
+  let c = DB.chats.find(x=>x.peerId===peerId && x.title===title);
+  if(!c){
+    c = {id:uid('c'),peerId,peerName:userById(peerId).name,color:userById(peerId).color,title:title||'闲置咨询',last:'',time:'刚刚',unread:0,pin:false};
+    DB.chats.unshift(c); save();
+  }
+  return c.id;
+}
+
+/* ---------- 发布 ---------- */
+function viewPost(){
+  const presetKeys = ['bike','books','guitar','lamp','fridge','printer','yoga','scooter'];
+  const thumbs = presetKeys.map(k=>
+    '<button class="pick-img'+(k==='bike'?' sel':'')+'" data-img="'+k+'" aria-label="选择图片"><img src="'+IMG[k]+'" alt=""></button>').join('');
+  return '<form class="post-form" id="postForm">'+
+    '<div class="field"><label>物品分类 <span class="req">*</span></label>'+
+      '<select class="select" name="cat">'+CATS.filter(c=>c!=='全部').map(c=>'<option>'+c+'</option>').join('')+'</select></div>'+
+    '<div class="field"><label>标题 <span class="req">*</span></label><input class="input" name="title" maxlength="30" placeholder="例：九成新山地自行车"></div>'+
+    '<div class="field" style="display:flex;gap:10px"><div style="flex:1"><label>价格（元） <span class="req">*</span></label><input class="input" name="price" type="number" min="0" placeholder="0"></div>'+
+      '<div style="flex:1"><label>成色</label><select class="select" name="cond"><option>全新</option><option>几乎全新</option><option>轻微使用</option><option>有明显使用痕迹</option></select></div></div>'+
+    '<div class="field"><label>物品图片</label><div class="pick-grid">'+thumbs+'</div><div class="form-hint">原型演示：从预设图中选择一张</div><input type="hidden" name="img" value="bike"></div>'+
+    '<div class="field"><label>描述</label><textarea class="textarea" name="desc" maxlength="200" placeholder="介绍一下物品成色、入手时间、为什么出等"></textarea></div>'+
+    '<div class="field"><label>取货地点</label><input class="input" name="loc" maxlength="20" placeholder="例：宿舍3栋 · 自提"></div>'+
+    '<div class="field"><label>联系方式</label><input class="input" name="contact" maxlength="30" placeholder="默认站内私信联系，可留微信/电话"></div>'+
+    '<button class="btn btn-primary btn-lg btn-block" type="submit">'+icon('send')+' 发布闲置</button>'+
+  '</form>';
+}
+
+/* ---------- 消息列表 ---------- */
+function viewMessages(){
+  const list = [...DB.chats].sort((a,b)=> (b.pin?1:0)-(a.pin?1:0));
+  if(!list.length) return '<div class="empty">'+icon('chat')+'<div>暂无私信</div></div>';
+  return '<div class="msg-list">'+list.map(c=>{
+    const u = userById(c.peerId);
+    return '<div class="rowline" data-go="#/chat?id='+c.id+'">'+
+      '<div style="position:relative">'+avatarHtml(u)+
+        (c.unread?'<span class="msg-dot">'+c.unread+'</span>':'')+'</div>'+
+      '<div style="flex:1;min-width:0">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center">'+
+          '<span style="font-weight:600;font-size:15px">'+esc(c.peerName)+(c.pin?'<span class="badge gold" style="margin-left:6px">置顶</span>':'')+'</span>'+
+          '<span class="micro">'+esc(c.time)+'</span></div>'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px">'+
+          '<span class="micro" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%">'+esc(c.title||'')+' · '+esc(c.last||'')+'</span>'+
+          (c.unread?'<span style="color:var(--orange);font-size:11px;font-weight:600">'+c.unread+' 条未读</span>':'')+'</div>'+
+      '</div>'+
+    '</div>';
+  }).join('')+'</div>';
+}
+
+/* ---------- 聊天 ---------- */
+const AUTO_REPLIES = [
+  '嗯嗯，好的～','可以呀，那约个时间看看？','好的，我考虑一下，稍后回复你。',
+  '没问题，还有别的问题随时问我。','收到！那就这么说定了。','好嘞，价格可以再聊聊。'
+];
+function viewChat(cid){
+  const c = DB.chats.find(x=>x.id===cid);
+  if(!c) return '<div class="empty">'+icon('info')+'<div>会话不存在</div></div>';
+  c.unread = 0; save();
+  const msgs = DB.messages[c.id]||[];
+  const peer = userById(c.peerId);
+  const html = msgs.map(m=>{
+    if(m.from==='typing'){
+      return '<div class="msg peer"><span class="msg-av">'+avatarHtml(peer,'sm')+'</span><div class="bubble"><div class="typing-indicator"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div></div>';
+    }
+    return '<div class="msg '+(m.from==='me'?'me':'peer')+'">'+
+      (m.from==='me'?'':'<span class="msg-av">'+avatarHtml(peer,'sm')+'</span>')+
+      '<div class="bubble">'+esc(m.text)+'<span class="msg-time">'+esc(m.time)+'</span></div>'+
+    '</div>';
+  }).join('');
+  return '<div class="chat-wrap" id="chatWrap">'+
+    '<div class="chat-head-hint">'+(c.pin?'<span class="badge gold">'+icon('megaphone')+' 站长对接通道 · 驾校/合作咨询</span>':'<span class="badge green">'+icon('shield')+' 校圈认证用户</span>')+'</div>'+
+    '<div class="chat-body" id="chatBody">'+html+'</div>'+
+    '<div class="chat-input"><input class="input" id="chatText" placeholder="输入消息…" maxlength="200"><button class="btn btn-primary" id="chatSend" aria-label="发送">'+icon('send')+'</button></div>'+
+  '</div>';
+}
+function sendMsg(cid,text){
+  const c = DB.chats.find(x=>x.id===cid); if(!c) return;
+  if(!DB.messages[c.id]) DB.messages[c.id]=[];
+  const now = new Date();
+  const hm = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  DB.messages[c.id].push({from:'me',text,time:'今天 '+hm});
+  c.last = text; c.time = '今天 '+hm;
+  /* 对方正在输入（三点跳动） */
+  DB.messages[c.id].push({from:'typing'});
+  save();
+  render();
+  const b0=$('#chatBody'); if(b0) requestAnimationFrame(()=>{b0.scrollTop=b0.scrollHeight;});
+  setTimeout(()=>{
+    if(!DB.messages[c.id]) return;
+    DB.messages[c.id] = DB.messages[c.id].filter(m=>m.from!=='typing');
+    const reply = AUTO_REPLIES[Math.floor(Math.random()*AUTO_REPLIES.length)];
+    DB.messages[c.id].push({from:c.peerId,text:reply,time:'刚刚'});
+    c.last = reply; save(); render();
+    const b=$('#chatBody'); if(b) b.scrollTop=b.scrollHeight;
+  }, 1600+Math.random()*700);
+}
+
+/* ---------- 驾校对接 ---------- */
+function viewDriving(){
+  const ds = DB.driving;
+  const steps = ['浏览合作驾校','私聊站长咨询','提交报名意向','站长对接拿优惠'];
+  return ''+
+  '<div class="drive-hero">'+
+    '<img src="'+IMG.driving+'" alt="驾校">'+
+    '<div class="hero-veil"></div>'+
+    '<div class="hero-body">'+
+      '<div class="hero-kicker">校圈 · 驾校对接专区</div>'+
+      '<div class="hero-title">学车有门路<br>学生专属价</div>'+
+      '<div class="hero-sub">官方合作驾校 · 站内直聊站长 · 报名全程保障</div>'+
+    '</div>'+
+  '</div>'+
+  /* 报名流程可视化步骤（动画进度线） */
+  '<div class="stepper">'+
+    '<div class="stepper-line"></div><div class="stepper-progress"></div>'+
+    steps.map((s,i)=>
+      '<div class="step-item'+(i<3?' done':'')+'">'+
+        '<div class="step-num">'+(i<3?icon('check'):(i+1))+'</div>'+
+        '<div class="step-label">'+esc(s)+'</div>'+
+      '</div>').join('')+
+  '</div>'+
+  '<div class="section-title"><h2>合作驾校</h2><span class="micro">'+ds.length+' 家入驻</span></div>'+
+  ds.map(d=>
+    '<div class="drive-card">'+
+      '<div class="dc-top"><div class="dc-img"><img src="'+d.img+'" alt="'+esc(d.name)+'"></div>'+
+        '<div class="dc-info"><div class="dc-name">'+esc(d.name)+' <span class="badge orange">'+esc(d.tag)+'</span></div>'+
+        '<div class="dc-price">'+money(d.price)+'<span class="micro"> 起（学生价）</span></div>'+
+        '<div class="dc-feat">'+icon('tag')+esc(d.feature)+'</div></div></div>'+
+      '<div class="dc-tags">'+d.tags.map(t=>'<span class="chip chip-on">'+esc(t)+'</span>').join('')+'</div>'+
+      '<p class="dc-desc">'+esc(d.desc)+'</p>'+
+      '<div class="dc-actions">'+
+        '<button class="btn btn-ghost" data-lead="'+d.id+'">'+icon('clipboard')+' 咨询报名</button>'+
+        '<button class="btn btn-primary" data-go="#/chat?id=c4">'+icon('chat')+' 私聊站长</button>'+
+      '</div>'+
+    '</div>').join('')+
+  /* 推荐教练 */
+  '<div class="section-title"><h2>推荐教练</h2><span class="micro">真实评分</span></div>'+
+  COACHES.map(co=>
+    '<div class="coach-card">'+
+      avatarHtml({name:co.name,color:co.color})+
+      '<div class="coach-info">'+
+        '<div class="coach-name">'+esc(co.name)+'<span class="badge green">'+esc(co.school)+'</span></div>'+
+        '<div class="coach-rating">'+icon('star')+co.rating+'<span class="count">· '+co.students+'名学员 · '+co.reviews+'条评价</span></div>'+
+        '<div class="coach-tags">'+co.tags.map(t=>'<span class="chip chip-on">'+esc(t)+'</span>').join('')+'</div>'+
+      '</div>'+
+      '<button class="btn btn-ghost btn-sm" data-go="#/chat?id=c4">咨询</button>'+
+    '</div>').join('')+
+  '<div class="drive-partner">'+
+    '<div class="dp-head">'+icon('briefcase')+'<div><b>你是驾校或代理？</b><p class="micro">申请入驻校圈，获取校园生源</p></div></div>'+
+    '<button class="btn btn-soft btn-sm" data-partner="1">'+icon('chevron')+' 申请合作</button>'+
+  '</div>';
+}
+
+/* ---------- 我的 ---------- */
+function viewProfile(){
+  const me = DB.me;
+  const myItems = DB.items.filter(i=>i.sellerId==='u0');
+  const unread = DB.chats.reduce((s,c)=>s+c.unread,0);
+  return ''+
+  '<div class="profile-head">'+
+    '<div style="position:relative">'+avatarHtml(me,'lg')+'<span class="vip-badge">'+icon('shield')+'</span></div>'+
+    '<div class="ph-info"><div class="ph-name">'+esc(me.name)+'</div>'+
+    '<div class="micro">'+esc(me.intro)+'</div></div>'+
+    '<span class="badge orange">站长 · 管理员</span>'+
+  '</div>'+
+  '<div class="stat-row">'+
+    '<div class="stat"><b>'+myItems.length+'</b><span>我的发布</span></div>'+
+    '<div class="stat"><b>'+unread+'</b><span>未读私信</span></div>'+
+    '<div class="stat"><b>'+DB.items.length+'</b><span>平台在售</span></div>'+
+  '</div>'+
+  '<div class="menu-group">'+
+    '<button class="menu-row" data-go="#/market?cat="><span class="menu-ic" style="color:var(--green)">'+icon('shop')+'</span>我的发布<span class="menu-more">'+icon('chevron')+'</span></button>'+
+    '<button class="menu-row" data-go="#/messages"><span class="menu-ic" style="color:var(--blue)">'+icon('chat')+'</span>我的私信'+(unread?'<span class="badge orange" style="margin-left:auto">'+unread+'</span>':'')+'<span class="menu-more">'+icon('chevron')+'</span></button>'+
+    '<button class="menu-row" data-go="#/driving"><span class="menu-ic" style="color:var(--gold)">'+icon('car')+'</span>驾校对接专区<span class="menu-more">'+icon('chevron')+'</span></button>'+
+  '</div>'+
+  '<div class="menu-group">'+
+    '<button class="menu-row" data-admin><span class="menu-ic" style="color:var(--orange)">'+icon('sliders')+'</span>管理后台（绝对控制权）<span class="menu-more">'+icon('chevron')+'</span></button>'+
+    '<button class="menu-row" data-reset><span class="menu-ic" style="color:var(--ink-3)">'+icon('refresh')+'</span>重置演示数据<span class="menu-more">'+icon('chevron')+'</span></button>'+
+  '</div>'+
+  '<div class="about-box">'+icon('info')+'<div><b>校圈 · 可交互原型</b><p class="micro">二手挂售 / 站内私聊 / 驾校对接 / 管理后台，数据保存在本地浏览器，可随时重置。</p></div></div>';
+}
+
+/* ============================================================
+   视图渲染（管理后台）
+============================================================ */
+const ADMIN_NAV = [
+  {key:'overview',label:'数据概览',icon:'grid'},
+  {key:'items',label:'物品管理',icon:'shop'},
+  {key:'users',label:'用户管理',icon:'users'},
+  {key:'leads',label:'咨询线索',icon:'clipboard'},
+  {key:'boards',label:'板块管理',icon:'layers'},
+  {key:'notices',label:'公告管理',icon:'megaphone'},
+  {key:'chats',label:'私信管理',icon:'chat'}
+];
+const ADMIN_TITLE = {
+  overview:['数据概览','平台运营核心指标与待办'],
+  items:['物品管理','审核、上架 / 下架、删除平台闲置'],
+  users:['用户管理','查看与处置平台用户'],
+  leads:['咨询线索','驾校报名与合作的意向线索'],
+  boards:['板块管理','自由开启 / 新增业务板块'],
+  notices:['公告管理','发布与维护平台公告'],
+  chats:['私信管理','查看平台全部会话']
+};
+
+function renderAdmin(){
+  const app=$('#app'), admin=$('#admin');
+  app.hidden=true; admin.hidden=false;
+  const {path}=parseHash();
+  const key = path.replace('/admin/','') || 'overview';
+  const cur = ADMIN_NAV.find(n=>n.key===key)||ADMIN_NAV[0];
+
+  $('#adminSide').innerHTML =
+    '<div class="brand"><span class="dot"></span>校圈<span>管理台</span></div>'+
+    ADMIN_NAV.map(n=>
+      '<button class="admin-nav-item'+(n.key===cur.key?' active':'')+'" data-admin-go="'+n.key+'">'+icon(n.icon)+n.label+'</button>'
+    ).join('')+
+    '<div class="side-foot">'+
+      '<div class="brand" style="padding:0"><span class="dot" style="background:var(--gold)"></span>站长视角</div>'+
+      '<div class="row">'+icon('shield')+'你是平台最高管理员</div>'+
+      '<div class="row">'+icon('back')+'<button class="act-btn" data-go="#/profile" style="margin:0">返回学生端</button></div>'+
+    '</div>';
+
+  $('#adminTop').innerHTML =
+    '<div><h1>'+esc(ADMIN_TITLE[cur.key][0])+'</h1><div class="sub">'+esc(ADMIN_TITLE[cur.key][1])+'</div></div>'+
+    '<div style="display:flex;gap:8px;align-items:center">'+
+      '<button class="btn btn-soft btn-sm" data-reset>'+icon('refresh')+' 重置数据</button>'+
+      '<button class="btn btn-primary btn-sm" data-go="#/post">'+icon('plus')+' 发布闲置</button>'+
+    '</div>';
+
+  const views = {
+    overview:aOverview, items:aItems, users:aUsers, leads:aLeads, boards:aBoards, notices:aNotices, chats:aChats
+  };
+  $('#adminContent').innerHTML = (views[cur.key]||aOverview)();
+  window.scrollTo(0,0);
+}
+
+/* 概览 */
+function aOverview(){
+  const onItems = DB.items.filter(i=>i.status==='on').length;
+  const newLeads = DB.leads.filter(l=>l.status==='new').length;
+  const unread = DB.chats.reduce((s,c)=>s+c.unread,0);
+  const onBoards = DB.boards.filter(b=>b.status==='on').length;
+  return ''+
+  '<div class="kpi-grid">'+
+    '<div class="kpi green"><div class="k-label">'+icon('shop')+'在售闲置</div><div class="k-num"><span class="counter" data-target="'+onItems+'">0</span><small>/ '+DB.items.length+'</small></div></div>'+
+    '<div class="kpi blue"><div class="k-label">'+icon('users')+'注册用户</div><div class="k-num"><span class="counter" data-target="'+DB.users.length+'">0</span></div></div>'+
+    '<div class="kpi orange"><div class="k-label">'+icon('clipboard')+'咨询线索</div><div class="k-num"><span class="counter" data-target="'+DB.leads.length+'">0</span><small> 新增 '+newLeads+'</small></div></div>'+
+    '<div class="kpi gold"><div class="k-label">'+icon('layers')+'业务板块</div><div class="k-num"><span class="counter" data-target="'+onBoards+'">0</span><small>/ '+DB.boards.length+'</small></div></div>'+
+  '</div>'+
+
+  '<div class="apanel"><div class="ap-head"><h3>待办事项</h3></div><div class="ap-body" style="padding:10px 16px 14px">'+
+    '<div class="todo-row">'+icon('clipboard')+'<span>待跟进的新咨询线索 <b>'+newLeads+' 条</b></span><button class="btn btn-accent btn-sm" data-admin-go="leads">去处理</button></div>'+
+    '<div class="todo-row">'+icon('chat')+'<span>未读私信 <b>'+unread+' 条</b></span><button class="btn btn-ghost btn-sm" data-admin-go="chats">去回复</button></div>'+
+    '<div class="todo-row">'+icon('layers')+'<span>可扩展业务板块 <b>'+DB.boards.filter(b=>b.status==='off').length+' 个待开启</b></span><button class="btn btn-ghost btn-sm" data-admin-go="boards">去管理</button></div>'+
+  '</div></div>'+
+
+  '<div class="apanel"><div class="ap-head"><h3>最近咨询线索</h3><button class="more" data-admin-go="leads" style="font-size:12px;color:var(--ink-3)">全部 '+icon('chevron')+'</button></div>'+
+    '<div class="ap-body">'+leadRows(DB.leads.slice(0,3))+'</div></div>'+
+
+  '<div class="apanel"><div class="ap-head"><h3>平台公告（最新）</h3><button class="more" data-admin-go="notices" style="font-size:12px;color:var(--ink-3)">管理 '+icon('chevron')+'</button></div>'+
+    '<div class="ap-body" style="padding:12px 16px">'+
+      DB.notices.slice(0,2).map(n=>'<div style="display:flex;gap:10px;padding:6px 0;align-items:flex-start"><span class="badge gold">'+icon('megaphone')+'</span><div><div style="font-weight:600;font-size:14px">'+esc(n.title)+'</div><p class="micro">'+esc(n.date)+' · '+esc(n.body)+'</p></div></div>').join('')+
+    '</div></div>';
+}
+function leadRows(list){
+  if(!list.length) return '<div class="empty" style="padding:20px">'+icon('clipboard')+'<div>暂无线索</div></div>';
+  return '<table class="ap-table"><thead><tr><th>学员 / 单位</th><th>意向驾校</th><th>方案</th><th>类型</th><th>状态</th><th></th></tr></thead><tbody>'+
+    list.map(l=>
+      '<tr><td><div class="t-title">'+esc(l.name)+'</div><div class="t-sub">'+esc(l.phone)+' · '+esc(l.time)+'</div></td>'+
+      '<td>'+esc(l.school)+'</td><td class="micro">'+esc(l.plan)+'</td>'+
+      '<td><span class="badge '+(l.type==='驾校合作'?'gold':'blue')+'">'+esc(l.type)+'</span></td>'+
+      '<td><span class="badge '+(l.status==='new'?'orange':l.status==='contacted'?'green':'gray')+'">'+({new:'新线索',contacted:'已联系',done:'已成交'}[l.status])+'</span></td>'+
+      '<td><div style="display:flex;gap:6px;justify-content:flex-end">'+
+        (l.status==='new'?'<button class="act-btn ok" data-lead-next="'+l.id+'">已联系</button>':'')+
+        (l.status==='contacted'?'<button class="act-btn warn" data-lead-next="'+l.id+'">已成交</button>':'')+
+        '<button class="act-btn danger" data-lead-del="'+l.id+'">删除</button>'+
+      '</div></td></tr>'
+    ).join('')+'</tbody></table>';
+}
+
+/* 物品管理 */
+function aItems(){
+  const f = aItems.filter || 'all';
+  let list = DB.items;
+  if(f==='on') list = list.filter(i=>i.status==='on');
+  if(f==='off') list = list.filter(i=>i.status!=='on');
+  return ''+
+  '<div class="chip-row" style="padding:0 0 14px">'+
+    ['all','on','off'].map(k=>'<button class="chip'+(f===k?' active':'')+'" data-items-f="'+k+'">'+({all:'全部',on:'在售',off:'已下架'}[k])+'</button>').join('')+
+  '</div>'+
+  '<div class="apanel"><div class="ap-body" style="padding:6px 14px">'+
+    '<table class="ap-table"><thead><tr><th>物品</th><th>分类</th><th>价格</th><th>卖家</th><th>状态</th><th style="text-align:right">操作</th></tr></thead><tbody>'+
+    list.map(i=>
+      '<tr><td><div class="cell-flex"><div class="thumb-xs"><img src="'+i.img+'" alt=""></div><div><div class="t-title">'+esc(i.title)+'</div><div class="t-sub">'+esc(i.time)+' · '+i.views+' 浏览</div></div></div></td>'+
+      '<td>'+esc(i.cat)+'</td><td class="price">'+money(i.price)+'</td><td>'+esc(i.seller)+'</td>'+
+      '<td><button class="switch'+(i.status==='on'?' on':'')+'" data-item-toggle="'+i.id+'" aria-label="切换上下架"></button></td>'+
+      '<td><div style="display:flex;gap:6px;justify-content:flex-end">'+
+        '<button class="act-btn warn" data-item-del="'+i.id+'">删除</button>'+
+      '</div></td></tr>'
+    ).join('')+
+    '</tbody></table>'+
+    (list.length?'':'<div class="empty" style="padding:20px">'+icon('shop')+'<div>暂无物品</div></div>')+
+  '</div></div>';
+}
+
+/* 用户管理 */
+function aUsers(){
+  return '<div class="apanel"><div class="ap-body" style="padding:6px 14px">'+
+    '<table class="ap-table"><thead><tr><th>用户</th><th>角色</th><th>简介</th><th>状态</th><th style="text-align:right">操作</th></tr></thead><tbody>'+
+    DB.users.map(u=>
+      '<tr><td><div class="cell-flex">'+avatarHtml(u,'sm')+'<div class="t-title">'+esc(u.name)+'</div></div></td>'+
+      '<td><span class="badge '+(u.role==='admin'?'orange':'gray')+'">'+({admin:'管理员',student:'学生'}[u.role])+'</span></td>'+
+      '<td class="micro">'+esc(u.intro||'—')+'</td>'+
+      '<td><span class="badge '+(u.status==='active'?'green':'red')+'">'+({active:'正常',banned:'已封禁'}[u.status])+'</span></td>'+
+      '<td><div style="display:flex;gap:6px;justify-content:flex-end">'+
+        (u.id==='u0'?'<span class="micro">最高管理员</span>'
+          :(u.status==='active'
+            ?'<button class="act-btn danger" data-user-ban="'+u.id+'">封禁</button>'
+            :'<button class="act-btn ok" data-user-ban="'+u.id+'">解封</button>'))+
+      '</div></td></tr>'
+    ).join('')+'</tbody></table></div></div>';
+}
+
+/* 咨询线索 */
+function aLeads(){
+  return '<div class="apanel"><div class="ap-body" style="padding:6px 14px">'+leadRows(DB.leads)+'</div></div>';
+}
+
+/* 板块管理 */
+function aBoards(){
+  return ''+
+  '<div class="apanel"><div class="ap-head"><h3>新增业务板块</h3><span class="micro">开启后即出现在学生端首页</span></div>'+
+    '<div class="ap-body" style="padding:14px 16px 18px"><form id="boardForm" style="display:flex;gap:10px;flex-wrap:wrap">'+
+      '<input class="input" name="name" placeholder="板块名称，如：校园跑腿" style="flex:1;min-width:140px" maxlength="12">'+
+      '<input class="input" name="desc" placeholder="一句话介绍" style="flex:1.4;min-width:180px" maxlength="30">'+
+      '<select class="select" name="icon" style="width:auto">'+
+        '<option value="cart">二手集市</option><option value="car">驾校</option><option value="bolt">跑腿</option><option value="briefcase">兼职</option><option value="shop">生活</option><option value="heart">兴趣</option>'+
+      '</select>'+
+      '<button class="btn btn-primary" type="submit">'+icon('plus')+' 添加</button>'+
+    '</form></div></div>'+
+  '<div class="apanel"><div class="ap-head"><h3>全部板块（'+DB.boards.length+'）</h3></div><div class="ap-body" style="padding:10px 16px 14px">'+
+    DB.boards.map(b=>
+      '<div class="board-mgmt">'+
+        '<span class="board-ic" style="color:'+(b.status==='on'?'var(--green)':'var(--ink-3)')+'">'+icon(b.icon)+'</span>'+
+        '<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+esc(b.name)+'</div><div class="micro">'+esc(b.desc)+'</div></div>'+
+        '<button class="switch'+(b.status==='on'?' on':'')+'" data-board-toggle="'+b.id+'" aria-label="启用停用"></button>'+
+        '<button class="act-btn danger" data-board-del="'+b.id+'">删除</button>'+
+      '</div>').join('')+
+  '</div></div>';
+}
+
+/* 公告管理 */
+function aNotices(){
+  return ''+
+  '<div class="apanel"><div class="ap-head"><h3>发布新公告</h3></div>'+
+    '<div class="ap-body" style="padding:14px 16px 18px"><form id="noticeForm">'+
+      '<div class="field"><input class="input" name="title" placeholder="公告标题" maxlength="30"></div>'+
+      '<div class="field" style="margin-bottom:10px"><textarea class="textarea" name="body" placeholder="公告内容" maxlength="120"></textarea></div>'+
+      '<button class="btn btn-primary btn-sm" type="submit">'+icon('plus')+' 发布公告</button>'+
+    '</form></div></div>'+
+  '<div class="apanel"><div class="ap-head"><h3>已发布（'+DB.notices.length+'）</h3></div><div class="ap-body" style="padding:6px 16px 12px">'+
+    DB.notices.map(n=>
+      '<div class="notice-mgmt">'+
+        '<span class="badge gold">'+icon('megaphone')+'</span>'+
+        '<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+esc(n.title)+'</div><p class="micro">'+esc(n.date)+' · '+esc(n.body)+'</p></div>'+
+        '<button class="act-btn danger" data-notice-del="'+n.id+'">删除</button>'+
+      '</div>').join('')+
+  '</div></div>';
+}
+
+/* 私信管理 */
+function aChats(){
+  const list = [...DB.chats];
+  if(!list.length) return '<div class="empty">'+icon('chat')+'<div>暂无会话</div></div>';
+  return '<div class="apanel"><div class="ap-body" style="padding:6px 14px">'+
+    list.map(c=>{
+      const u = userById(c.peerId);
+      return '<div class="rowline" data-go="#/chat?id='+c.id+'" style="margin:8px 0">'+
+        '<div style="position:relative">'+avatarHtml(u)+'</div>'+
+        '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><span style="font-weight:600">'+esc(c.peerName)+'</span><span class="micro">'+esc(c.time)+'</span></div>'+
+        '<div class="micro">'+esc(c.title||'')+' · '+esc(c.last||'')+'</div></div>'+
+        '<span class="micro">'+(c.unread?'<span class="badge orange">'+c.unread+' 未读</span>':'')+'</span>'+
+      '</div>';
+    }).join('')+
+  '</div></div>';
+}
+
+/* ============================================================
+   全局事件绑定
+============================================================ */
+function bindEvents(){
+  document.addEventListener('click', function(e){
+    const t = e.target.closest('[data-go]');
+    if(t){
+      const to = t.getAttribute('data-go');
+      if(to==='#'){ toast('该板块正在建设中，敬请期待'); return; }
+      go(to); return;
+    }
+    const sg = e.target.closest('[data-slide-go]');
+    if(sg){ go(sg.getAttribute('data-slide-go')); return; }
+    const back = e.target.closest('[data-back]');
+    if(back){ history.length>1?history.back():go('#/home'); return; }
+
+    const want = e.target.closest('[data-want]');
+    if(want){
+      const it = DB.items.find(i=>i.id===want.getAttribute('data-want'));
+      const cid = chatOf(it.sellerId,it.title);
+      if(!DB.messages[cid]) DB.messages[cid]=[];
+      DB.messages[cid].push({from:'me',text:'你好，我想要你发布的「'+it.title+'」，还在吗？',time:'刚刚'});
+      const c = DB.chats.find(x=>x.id===cid); c.last='你好，我想要你发布的「'+it.title+'」，还在吗？'; c.time='刚刚'; save();
+      toast('已向卖家发起私聊','ok');
+      setTimeout(()=>go('#/chat?id='+cid),600);
+      return;
+    }
+    const fav = e.target.closest('[data-fav]');
+    if(fav){
+      const id = fav.getAttribute('data-fav');
+      const idx = DB.favorites.indexOf(id);
+      if(idx>=0){ DB.favorites.splice(idx,1); toast('已取消收藏'); }
+      else { DB.favorites.push(id); toast('已加入收藏','ok'); }
+      save(); fav.classList.toggle('active');
+      return;
+    }
+    const lead = e.target.closest('[data-lead]');
+    if(lead){ openLeadModal(lead.getAttribute('data-lead')); return; }
+    const partner = e.target.closest('[data-partner]');
+    if(partner){ openPartnerModal(); return; }
+
+    // 管理后台
+    const ago = e.target.closest('[data-admin-go]');
+    if(ago){ go('#/admin/'+ago.getAttribute('data-admin-go')); return; }
+    const admin = e.target.closest('[data-admin]');
+    if(admin){ go('#/admin/overview'); return; }
+    const itoggle = e.target.closest('[data-item-toggle]');
+    if(itoggle){ const it=DB.items.find(i=>i.id===itoggle.getAttribute('data-item-toggle')); it.status = it.status==='on'?'off':'on'; save(); render(); toast(it.status==='on'?'已上架':'已下架', it.status==='on'?'ok':''); return; }
+    const idel = e.target.closest('[data-item-del]');
+    if(idel){ const id=idel.getAttribute('data-item-del'); DB.items=DB.items.filter(i=>i.id!==id); save(); render(); toast('已删除该物品'); return; }
+    const uban = e.target.closest('[data-user-ban]');
+    if(uban){ const id=uban.getAttribute('data-user-ban'); const u=DB.users.find(x=>x.id===id); u.status=u.status==='active'?'banned':'active'; save(); render(); toast(u.status==='banned'?'已封禁该用户':'已解封该用户'); return; }
+    const lnext = e.target.closest('[data-lead-next]');
+    if(lnext){ const id=lnext.getAttribute('data-lead-next'); const l=DB.leads.find(x=>x.id===id); l.status = l.status==='new'?'contacted':l.status==='contacted'?'done':'done'; save(); render(); toast('线索状态已更新','ok'); return; }
+    const ldel = e.target.closest('[data-lead-del]');
+    if(ldel){ const id=ldel.getAttribute('data-lead-del'); DB.leads=DB.leads.filter(x=>x.id!==id); save(); render(); toast('已删除线索'); return; }
+    const btoggle = e.target.closest('[data-board-toggle]');
+    if(btoggle){ const id=btoggle.getAttribute('data-board-toggle'); const b=DB.boards.find(x=>x.id===id); b.status=b.status==='on'?'off':'on'; save(); render(); toast(b.status==='on'?'板块已启用':'板块已停用'); return; }
+    const bdel = e.target.closest('[data-board-del]');
+    if(bdel){ const id=bdel.getAttribute('data-board-del'); DB.boards=DB.boards.filter(x=>x.id!==id); save(); render(); toast('已删除板块'); return; }
+    const ndel = e.target.closest('[data-notice-del]');
+    if(ndel){ const id=ndel.getAttribute('data-notice-del'); DB.notices=DB.notices.filter(x=>x.id!==id); save(); render(); toast('已删除公告'); return; }
+    const f = e.target.closest('[data-items-f]');
+    if(f){ aItems.filter = f.getAttribute('data-items-f'); render(); return; }
+    const pi = e.target.closest('[data-img]');
+    if(pi){ document.querySelectorAll('.pick-img').forEach(x=>x.classList.remove('sel')); pi.classList.add('sel'); const hid=document.querySelector('input[name=img]'); if(hid) hid.value=pi.getAttribute('data-img'); return; }
+    const reset = e.target.closest('[data-reset]');
+    if(reset){ if(confirm('确认重置全部演示数据？')){ resetDB(); render(); toast('演示数据已重置','ok'); } return; }
+  });
+
+  document.addEventListener('submit', function(e){
+    const pf = e.target.closest('#postForm');
+    if(pf){
+      e.preventDefault();
+      const fd = new FormData(pf);
+      const title = (fd.get('title')||'').trim();
+      const price = parseFloat(fd.get('price'));
+      if(title.length<2){ toast('请填写标题（至少2个字）','err'); return; }
+      if(!(price>0)){ toast('请填写有效价格','err'); return; }
+      const it = {
+        id:uid('i'), title, cat:fd.get('cat')||'生活', price,
+        img: IMG[fd.get('img')||'bike'],
+        desc:(fd.get('desc')||'').trim()||'暂无描述',
+        seller:'站长', sellerId:'u0',
+        loc:(fd.get('loc')||'').trim()||'校内自提',
+        time:'刚刚', status:'on', views:0, tag:'自营'
+      };
+      DB.items.unshift(it); save();
+      showSuccess('发布成功','你的闲置已上架集市，正在为你匹配买家');
+      setTimeout(()=>go('#/item?id='+it.id), 1700);
+      return;
+    }
+    const bf = e.target.closest('#boardForm');
+    if(bf){
+      e.preventDefault();
+      const fd = new FormData(bf);
+      const name=(fd.get('name')||'').trim();
+      if(!name){ toast('请填写板块名称','err'); return; }
+      DB.boards.push({id:uid('b'),name,desc:(fd.get('desc')||'').trim()||'新业务板块',icon:fd.get('icon')||'cart',status:'on'});
+      save(); render(); toast('新板块已上线，学生端可见','ok');
+      return;
+    }
+    const nf = e.target.closest('#noticeForm');
+    if(nf){
+      e.preventDefault();
+      const fd = new FormData(nf);
+      const title=(fd.get('title')||'').trim();
+      if(!title){ toast('请填写公告标题','err'); return; }
+      const d=new Date();
+      DB.notices.unshift({id:uid('n'),title,body:(fd.get('body')||'').trim()||'（无内容）',date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});
+      save(); render(); toast('公告已发布','ok');
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Enter' && e.target && e.target.id==='chatText'){ doSend(); }
+  });
+  document.addEventListener('click', function(e){
+    if(e.target.closest && e.target.closest('#chatSend')) doSend();
+  });
+}
+
+function doSend(){
+  const inp = $('#chatText'); if(!inp) return;
+  const text = inp.value.trim(); if(!text) return;
+  const {query}=parseHash();
+  sendMsg(query.id,text);
+}
+
+/* 咨询报名弹窗 */
+function openLeadModal(did){
+  const d = DB.driving.find(x=>x.id===did)||DB.driving[0];
+  const mask = document.createElement('div');
+  mask.className='modal-mask';
+  mask.innerHTML = '<div class="modal"><button class="close-x btn btn-soft btn-sm" aria-label="关闭">'+icon('x')+'</button>'+
+    '<h3>报名咨询 · '+esc(d.name)+'</h3>'+
+    '<form id="leadForm">'+
+      '<div class="field"><label>你的称呼 <span class="req">*</span></label><input class="input" name="name" maxlength="10" placeholder="如：张同学"></div>'+
+      '<div class="field"><label>手机号 <span class="req">*</span></label><input class="input" name="phone" maxlength="11" placeholder="用于驾校联系你"></div>'+
+      '<div class="field"><label>学车方案</label><select class="select" name="plan"><option>C1 · 周末班</option><option>C1 · 假期班</option><option>C2 · 自动挡</option><option>C1 · 不限时</option></select></div>'+
+      '<div class="field"><label>备注</label><textarea class="textarea" name="note" maxlength="60" placeholder="想了解的细节，如练车时间、接送等"></textarea></div>'+
+      '<button class="btn btn-accent btn-lg btn-block" type="submit">'+icon('send')+' 提交报名意向</button>'+
+      '<p class="micro" style="text-align:center;margin-top:10px">提交后站长将第一时间私聊你，帮你对接专属优惠</p>'+
+    '</form></div>';
+  document.body.appendChild(mask);
+  const close=()=>mask.remove();
+  mask.addEventListener('click',e=>{ if(e.target===mask) close(); });
+  mask.querySelector('.close-x').addEventListener('click',close);
+  mask.querySelector('#leadForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    const fd=new FormData(this);
+    if(!(fd.get('name')||'').trim()){ toast('请填写称呼','err'); return; }
+    if(!(fd.get('phone')||'').trim()){ toast('请填写手机号','err'); return; }
+    DB.leads.unshift({id:uid('l'),name:(fd.get('name')||'').trim(),phone:(fd.get('phone')||'').trim(),school:d.name,plan:fd.get('plan')||'C1',note:(fd.get('note')||'').trim()||'—',status:'new',type:'学员咨询',time:'刚刚'});
+    save(); close(); toast('报名意向已提交，站长将尽快联系你','ok');
+  });
+}
+
+/* 驾校合作弹窗 */
+function openPartnerModal(){
+  const mask = document.createElement('div');
+  mask.className='modal-mask';
+  mask.innerHTML = '<div class="modal"><button class="close-x btn btn-soft btn-sm" aria-label="关闭">'+icon('x')+'</button>'+
+    '<h3>驾校 / 代理商 入驻申请</h3>'+
+    '<form id="partnerForm">'+
+      '<div class="field"><label>机构 / 联系人</label><input class="input" name="name" placeholder="驾校名称或个人称呼"></div>'+
+      '<div class="field"><label>联系电话</label><input class="input" name="phone" placeholder="用于站长与你联系"></div>'+
+      '<div class="field"><label>合作意向</label><textarea class="textarea" name="note" placeholder="想以什么形式合作？如：校园代理、招生分成"></textarea></div>'+
+      '<button class="btn btn-primary btn-lg btn-block" type="submit">提交入驻申请</button>'+
+      '<p class="micro" style="text-align:center;margin-top:10px">申请将进入管理后台的「咨询线索」，由站长审核对接</p>'+
+    '</form></div>';
+  document.body.appendChild(mask);
+  const close=()=>mask.remove();
+  mask.addEventListener('click',e=>{ if(e.target===mask) close(); });
+  mask.querySelector('.close-x').addEventListener('click',close);
+  mask.querySelector('#partnerForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    const fd=new FormData(this);
+    DB.leads.unshift({id:uid('l'),name:(fd.get('name')||'').trim()||'未署名',phone:(fd.get('phone')||'').trim()||'—',school:'—',plan:'合作入驻',note:(fd.get('note')||'').trim()||'—',status:'new',type:'驾校合作',time:'刚刚'});
+    save(); close(); toast('入驻申请已提交，站长将联系你','ok');
+  });
+}
+
+/* ============================================================
+   渲染调度
+============================================================ */
+let _renderTimer=null;
+let _carouselTimer=null;
+function stopCarousel(){ if(_carouselTimer){ clearInterval(_carouselTimer); _carouselTimer=null; } }
+
+function render(){
+  const {path}=parseHash();
+  const target = path.indexOf('/admin')===0 ? $('#adminContent') : $('#appMain');
+  if(target) target.innerHTML = skeletonFor(path);
+  stopCarousel();
+  clearTimeout(_renderTimer);
+  _renderTimer = setTimeout(()=>{
+    if(path.indexOf('/admin')===0) renderAdmin();
+    else renderApp();
+    const b=$('#chatBody');
+    if(b) requestAnimationFrame(()=>{ b.scrollTop=b.scrollHeight; });
+    document.querySelectorAll('.k-num .counter').forEach(el=>{
+      animateCount(el, parseInt(el.dataset.target||'0',10));
+    });
+  }, 280);
+}
+
+/* 骨架屏（参考主流 App 路由切换加载态） */
+function skeletonFor(path){
+  const card = '<div class="skeleton sk-card"><div class="skeleton sk-img"></div><div class="sk-lines"><div class="skeleton sk-line w70"></div><div class="skeleton sk-line w40"></div></div></div>';
+  const row = '<div class="skeleton sk-row"><div class="skeleton sk-av"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton sk-line w50"></div><div class="skeleton sk-line w70"></div></div></div>';
+  if(path.indexOf('/admin')===0){
+    return '<div class="sk-wrap"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">'+
+      '<div class="skeleton" style="height:84px;border-radius:14px"></div>'.repeat(4)+
+      '</div><div class="skeleton" style="height:300px;border-radius:14px"></div></div>';
+  }
+  if(path==='/home'||path==='/market'){
+    return '<div class="sk-wrap"><div class="skeleton sk-hero"></div>'+
+      '<div class="sk-chips">'+('<div class="skeleton sk-chip"></div>').repeat(5)+'</div>'+
+      '<div class="sk-grid">'+card+card+card+card+'</div></div>';
+  }
+  if(path==='/item'){
+    return '<div class="sk-wrap"><div class="skeleton" style="height:280px;border-radius:0;margin:-16px -16px 16px"></div>'+
+      '<div class="skeleton sk-line" style="height:24px;width:60%;margin-bottom:10px"></div>'+
+      '<div class="skeleton sk-line" style="height:16px;width:40%;margin-bottom:20px"></div>'+
+      '<div class="skeleton sk-field tall"></div></div>';
+  }
+  if(path==='/messages'){
+    return '<div class="sk-wrap"><div class="sk-list">'+row+row+row+row+row+'</div></div>';
+  }
+  if(path==='/chat'){
+    return '<div class="sk-wrap" style="padding-bottom:80px"><div class="sk-list">'+row+row+row+'</div></div>';
+  }
+  if(path==='/post'){
+    return '<div class="sk-wrap"><div class="sk-form">'+('<div class="skeleton sk-field"></div>').repeat(5)+'<div class="skeleton sk-field tall"></div></div></div>';
+  }
+  if(path==='/driving'){
+    return '<div class="sk-wrap"><div class="skeleton sk-hero"></div><div class="skeleton sk-field" style="height:64px;margin-bottom:12px"></div>'+
+      '<div class="sk-list">'+card+card+'</div></div>';
+  }
+  if(path==='/profile'){
+    return '<div class="sk-wrap"><div class="skeleton sk-field" style="height:104px;border-radius:18px;margin-bottom:14px"></div>'+
+      '<div class="skeleton sk-field" style="height:72px;border-radius:14px;margin-bottom:10px"></div>'+
+      '<div class="skeleton sk-field" style="height:150px;border-radius:14px"></div></div>';
+  }
+  return '<div class="sk-wrap"><div class="skeleton sk-hero"></div></div>';
+}
+
+/* KPI 数字滚动动画 */
+function animateCount(el, target){
+  if(!el) return;
+  const dur = 750, start = performance.now();
+  (function tick(now){
+    const p = Math.min((now-start)/dur, 1);
+    el.textContent = Math.round(target * (1 - Math.pow(1-p, 3)));
+    if(p < 1) requestAnimationFrame(tick);
+  })(start);
+}
+window.addEventListener('hashchange', render);
+bindEvents();
+render();
+
+/* 一键回顶：滚动超过 420px 浮现 */
+window.addEventListener('scroll', function(){
+  const btn = $('#backTop');
+  if(btn) btn.classList.toggle('show', window.scrollY > 420);
+});
+document.addEventListener('click', function(e){
+  if(e.target.closest('#backTop')) window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+</body>
+</html>
